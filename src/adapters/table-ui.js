@@ -44,6 +44,7 @@ function renderTable(pile,index) {
 function render() {
   clearDrag();
   const state = game.snapshot();
+  $('variant-name').textContent = state.variant === 'pagat' ? 'Pagat' : 'Mum’s variant';
   $('opponent-board').innerHTML = renderSeat(state.players[1],false);
   $('player-board').innerHTML = renderSeat(state.players[0],true);
   $('opponent-count').textContent = state.players[1].reserve.length+' reserve cards';

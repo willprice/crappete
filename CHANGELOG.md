@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Confirmed Mum’s variant as the default for new games and displayed the active variant in the app header.
 - Aligned the Android table with the approved mockup, including horizontal tableau fans, centered personal piles, English-pattern card faces, original court art and drag-and-snap controls.
 - Added direct top-waste play in Mum’s variant, including loading onto the opponent’s reserve or waste. Pagat retains its restriction.
 
