@@ -32,3 +32,10 @@ main{padding:24px 4.2% 28px}.intro{display:flex;align-items:end;justify-content:
 .stage[data-size=tablet] .foundation-area{padding:0 6px}
 @media(max-width:760px){.playfield{gap:7px}.foundation-area,.stage[data-size=tablet] .foundation-area{padding:0 4px}.foundation-grid,.houses{gap:5px}}
 #left .card.covered .index{flex-direction:row}
+/* Dragging keeps the original position visible until a legal drop is made. */
+button[data-action^="select:"],.fan button:not(.empty){touch-action:none;cursor:grab}
+.is-dragging,.is-dragging *{cursor:grabbing!important;user-select:none}
+.card.drag-ghost{position:fixed;left:0;top:0;z-index:10000;pointer-events:none;margin:0;box-shadow:0 10px 22px #07170c99;transform:rotate(-2deg)}
+.card.drag-source{opacity:.35}
+.card.drop-available{outline:2px dashed #e1c67c;outline-offset:2px}
+.card.drop-hover{outline:3px solid #fff0a3;outline-offset:2px;box-shadow:0 0 14px #f1d67f99}

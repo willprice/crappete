@@ -75,23 +75,30 @@ function render() {
     const r=({1:'A',11:'J',12:'Q',13:'K'}[n] || n);
     return face(s+r,target?'target':'',target?'foundation:'+i:'');
   }).join('');
-  $('hint').textContent=selected ? 'Choose a highlighted destination to move '+sourceCode()+' in this preview.' : 'Select an exposed tableau card or your reserve to preview available destinations.';
+  $('hint').textContent=selected ? 'Choose a highlighted destination to move '+sourceCode()+' in this preview.' : 'Drag an exposed card or your reserve to a valid destination, or select it to move by clicking.';
   $('clear').hidden=!selected;
 }
+function moveTo(action,arg) {
+  if(!selected) return false;
+  if(action==='house' && selected!=='h'+arg && canHouse(sourceCode(),Number(arg))) {
+    const c=take(); state.houses[Number(arg)].push(c);
+  } else if(action==='foundation' && canFoundation(sourceCode(),Number(arg))) {
+    state.foundations[Number(arg)][1]++; take();
+  } else if(action==='load' && canLoad(sourceCode(),state.opponent[arg])) {
+    state.opponent[arg]=take();
+  } else return false;
+  selected=null;
+  return true;
+}
 document.addEventListener('click',e=>{
+  if(Date.now()<suppressClickUntil) {e.preventDefault();return;}
   const button=e.target.closest('[data-action]');
   if(!button) return;
   const [action,arg]=button.dataset.action.split(':');
   if(action==='select') selected=selected===arg?null:arg;
-  else if(action==='house') {
-    const index=Number(arg), key='h'+index;
-    if(selected && selected!==key && canHouse(sourceCode(),index)) {
-      const c=take(); state.houses[index].push(c); selected=null;
-    } else selected=selected===key?null:key;
-  } else if(action==='foundation' && selected && canFoundation(sourceCode(),Number(arg))) {
-    state.foundations[Number(arg)][1]++; take(); selected=null;
-  } else if(action==='load' && selected && canLoad(sourceCode(),state.opponent[arg])) {
-    state.opponent[arg]=take(); selected=null;
+  else if(!moveTo(action,arg) && action==='house') {
+    const key='h'+arg;
+    selected=selected===key?null:key;
   }
   render();
 });
@@ -112,3 +119,81 @@ if (new URLSearchParams(location.search).get('view') === 'tablet') {
 }
 
 document.body.dataset.deck=deck;
+
+// Pointer events support mouse, pen and touch. Keep the table in place while dragging.
+let drag=null, suppressClickUntil=0;
+function dragTargets(source) {
+  const code=source==='reserve'?state.player.reserve:state.houses[Number(source.slice(1))].at(-1);
+  const targets=[];
+  function add(el,action,arg) {
+    if(el) targets.push({el,action,arg,rect:el.getBoundingClientRect()});
+  }
+  document.querySelectorAll('.fan').forEach((fan,i)=>{
+    if(source!=='h'+i && canHouse(code,i)) add(fan.lastElementChild,'house',String(i));
+  });
+  Array.from($('foundations').children).forEach((el,i)=>{
+    if(canFoundation(code,i)) add(el,'foundation',String(i));
+  });
+  const slots=$('opponent').querySelectorAll('.personal-slot');
+  for(const [i,key] of [[1,'waste'],[2,'reserve']]) {
+    if(canLoad(code,state.opponent[key])) add(slots[i].querySelector('.card'),'load',key);
+  }
+  return targets;
+}
+function clearDrag() {
+  if(!drag) return;
+  drag.targets?.forEach(t=>t.el.classList.remove('drop-available','drop-hover'));
+  drag.el.classList.remove('drag-source');
+  drag.ghost?.remove();
+  document.body.classList.remove('is-dragging');
+  drag=null;
+}
+document.addEventListener('pointerdown',e=>{
+  if(drag || e.button!==0) return;
+  const el=e.target.closest('button[data-action]');
+  if(!el || el.classList.contains('empty')) return;
+  const [action,arg]=el.dataset.action.split(':');
+  const source=action==='select' && arg==='reserve'?'reserve':action==='house'?'h'+arg:null;
+  if(!source) return;
+  drag={id:e.pointerId,el,source,x:e.clientX,y:e.clientY,rect:el.getBoundingClientRect(),ghost:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag || drag.id!==e.pointerId) return;
+  if(!drag.ghost && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return;
+  if(!drag.ghost) {
+    drag.targets=dragTargets(drag.source);
+    drag.targets.forEach(t=>t.el.classList.add('drop-available'));
+    const ghost=drag.el.cloneNode(true);
+    ghost.removeAttribute('data-action'); ghost.removeAttribute('style');
+    ghost.classList.add('drag-ghost'); ghost.setAttribute('aria-hidden','true'); ghost.tabIndex=-1;
+    Object.assign(ghost.style,{width:drag.rect.width+'px',height:drag.rect.height+'px'});
+    document.body.appendChild(ghost); drag.ghost=ghost;
+    drag.el.classList.add('drag-source'); document.body.classList.add('is-dragging');
+    document.documentElement.setPointerCapture(e.pointerId);
+  }
+  e.preventDefault();
+  drag.ghost.style.left=(e.clientX-(drag.x-drag.rect.left))+'px';
+  drag.ghost.style.top=(e.clientY-(drag.y-drag.rect.top))+'px';
+  const hit=CardDrag.nearestTarget(e.clientX,e.clientY,drag.targets);
+  drag.targets.forEach(t=>t.el.classList.toggle('drop-hover',t===hit));
+}, {passive:false});
+document.addEventListener('pointerup',e=>{
+  if(!drag || drag.id!==e.pointerId) return;
+  if(!drag.ghost) {clearDrag();return;}
+  const hit=CardDrag.nearestTarget(e.clientX,e.clientY,drag.targets);
+  const source=drag.source, ghost=drag.ghost;
+  const from=ghost.getBoundingClientRect(), to=hit?hit.rect:drag.rect;
+  suppressClickUntil=Date.now()+350;
+  // Keep the floating card visible while it settles onto the destination.
+  drag.ghost=null;
+  clearDrag();
+  if(hit) {selected=source;moveTo(hit.action,hit.arg);render();}
+  const animation=ghost.animate([
+    {transform:'translate(0,0) rotate(-2deg)'},
+    {transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) rotate(0deg)'}
+  ],{duration:150,easing:'ease-out'});
+  animation.finished.then(()=>ghost.remove(),()=>ghost.remove());
+});
+document.addEventListener('pointercancel',clearDrag);
+document.addEventListener('lostpointercapture',e=>{if(e.target===document.documentElement) clearDrag();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape') clearDrag();});

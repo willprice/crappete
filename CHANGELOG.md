@@ -19,5 +19,6 @@
 - Documented separate option defaults for Pagat and Mum’s variant.
 - Consolidated variant defaults into one settings comparison table.
 - Recorded the approved desktop/tablet layout and added four card-face design studies with separated indices and pips.
+- Added drag-and-snap interaction to the table mockup, with legal destination highlighting and return animation for invalid drops.
 - Selected English-pattern number cards and aces for the desktop and tablet mockup, retaining the original court illustrations and red ink.
 - Added a ten-of-spades comparison with public-domain references, a spacing proposal and links to Waddingtons card galleries.
