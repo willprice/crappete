@@ -4,7 +4,7 @@ A variant is a named set of rules and default options. The game uses the selecte
 
 ## Pagat
 
-Pagat is the traditional Russian Bank ruleset described by [Pagat](https://www.pagat.com/patience/crapette.html). The baseline rules are described in [RULES.md](RULES.md) and its digital option values in [OPTIONS.md](OPTIONS.md#pagat-settings).
+Pagat is the traditional Russian Bank ruleset described by [Pagat](https://www.pagat.com/patience/crapette.html). The baseline rules are described in [RULES.md](RULES.md) and its digital option values in [OPTIONS.md](OPTIONS.md#settings).
 
 - Players alternate turns and may make several moves per turn.
 - The player's own waste is unavailable as a direct source.
@@ -14,7 +14,7 @@ Pagat is the traditional Russian Bank ruleset described by [Pagat](https://www.p
 
 ## Mum's variant
 
-Mum's variant starts with the Pagat rules and uses its own defaults in [OPTIONS.md](OPTIONS.md#mums-variant-settings).
+Mum's variant starts with the Pagat rules and uses its own defaults in [OPTIONS.md](OPTIONS.md#settings).
 
 - Each player may recycle their waste once per game by default.
 - Skipping compulsory moves is disabled by default and can be enabled.

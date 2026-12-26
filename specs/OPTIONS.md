@@ -2,42 +2,23 @@
 
 Each variant has its own option values. The selected variant supplies the initial values for a new game. See [VARIANTS.md](VARIANTS.md) for the rules shared by the variants and [RULES.md](RULES.md) for move definitions.
 
-## Option definitions
+## Settings
 
-| Option | Type | Effect |
-| --- | --- | --- |
-| Maximum waste recycles | Nonnegative integer or unlimited | Limits the number of times each player can turn their waste into a new stock per game. Zero disables recycling. |
-| Allow skipping compulsory moves | Boolean | Allows a lower-priority legal action while a compulsory move is available. |
-| Allow calling Crapette | Boolean | Allows a player to challenge an opponent's skipped compulsory move under the calling rules. |
+| Option | Type | Pagat | Mum's variant | Effect |
+| --- | --- | --- | --- | --- |
+| Maximum waste recycles | Nonnegative integer or unlimited | Unlimited | 1 | Limits how many times each player can turn their waste into a new stock per game. Zero disables recycling. |
+| Allow skipping compulsory moves | Boolean | On | Off | Allows a lower-priority legal action while a compulsory move is available. |
+| Allow calling Crapette | Boolean | On | Off (proposed) | Allows a player to challenge an opponent's skipped compulsory move under the calling rules. |
+
+Pagat's published rules specify no fixed recycle cap. The digital defaults allow a missed priority to be challenged, reflecting the traditional “Stop!” procedure. Confirm this digital interpretation during review.
 
 Illegal card placements are always rejected. No option changes suit, rank, source or destination restrictions.
 
-## Pagat settings
-
-| Option | Default |
-| --- | --- |
-| Maximum waste recycles | Unlimited |
-| Allow skipping compulsory moves | On |
-| Allow calling Crapette | On |
-
-Pagat requires compulsory moves in traditional play. The digital settings allow a missed priority to be challenged, reflecting the physical “Stop!” procedure. Unlimited recycling reflects the absence of a fixed cap in the published rules.
-
-## Mum's variant settings
-
-| Option | Default |
-| --- | --- |
-| Maximum waste recycles | 1 |
-| Allow skipping compulsory moves | Off |
-| Allow calling Crapette | Off (proposed) |
-
 ## Interactions
 
-| Skip compulsory moves | Call Crapette | Behavior |
-| --- | --- | --- |
-| Off | Off | The engine enforces compulsory moves. Calls are unavailable. |
-| Off | On | The engine enforces compulsory moves. There is no skipped move to challenge. |
-| On | Off | Players may skip compulsory moves without a penalty. |
-| On | On | A skipped compulsory move can be challenged before the turn ends. See [RULES.md](RULES.md#10-illegal-moves-and-calling-crapette) for the proposed resolution. |
+- With skipping off, the engine enforces compulsory moves. Calling cannot succeed because no compulsory move can be skipped.
+- With skipping on and calling off, players may skip compulsory moves without a penalty.
+- With both settings on, a skipped compulsory move can be challenged before the turn ends. See [RULES.md](RULES.md#10-illegal-moves-and-calling-crapette) for the proposed resolution.
 
 ## Recycle limit
 

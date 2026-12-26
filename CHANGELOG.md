@@ -17,3 +17,4 @@
 - Moved the rules into `specs/RULES.md` and added `specs/OPTIONS.md` for settings and defaults.
 - Added the Pagat and Mum’s variant specification and a specs directory index.
 - Documented separate option defaults for Pagat and Mum’s variant.
+- Consolidated variant defaults into one settings comparison table.
