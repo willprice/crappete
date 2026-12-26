@@ -12,3 +12,4 @@
 - Updated the computer to pause when no legal move is reachable through its stock and to avoid repeating tableau positions. Added regression tests.
 - Replaced private tables with eight shared tables flanking a four-row, two-column suit foundation grid. Migrated older saves and added shared-table and blocked-computer tests.
 - Added an editable traditional Crapette rules specification with source references and explicit variant decisions.
+- Added a proposed per-player waste recycle limit of one to the rules specification.

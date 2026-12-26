@@ -21,7 +21,7 @@
 | Load | Place an available card on the opponent’s reserve or waste when the suit and rank match the loading rule. |
 | Turn | The period in which one player may make a series of moves before play passes to the other player. |
 | Compulsory move | A move the active player must make before taking a lower-priority action. |
-| Recycle | Turn the waste over without shuffling to form a new stock when the stock is empty. |
+| Recycle | Turn the waste over without shuffling to form a new stock when the stock is empty. Each player has a limited number of recycles per game. |
 | Stalemate | A position in which neither player can make further progress under the rules. |
 
 ## 2. Objective
@@ -54,7 +54,7 @@ Players alternate turns. A turn may contain several moves. Only the active playe
 4. The revealed stock card is immediately available. Play it legally and resolve any compulsory moves it opens. The player may then continue and turn another stock card.
 5. If the revealed card cannot be played or the player elects to discard it when no compulsory move applies, place it face up on their waste. This ends the turn.
 
-A player may make voluntary moves before turning a stock card. They must turn a stock card when no legal continuation remains and the stock is available. A player may not discard a card that must be played to a foundation.
+A player may make voluntary moves before turning a stock card. They must turn a stock card when no legal continuation remains and the stock is available. If the stock is empty, recycling is allowed only within the limit in section 9. A player may not discard a card that must be played to a foundation.
 
 ## 6. Available cards
 
@@ -110,9 +110,20 @@ Moving cards to the opponent's piles and rearranging tableau cards are voluntary
 
 ## 9. Stock and waste recycling
 
-When the stock is empty and the player needs to turn another card, turn the waste over without shuffling to form a new face-down stock. Then reveal its top card.
+When the stock is empty and the player needs to turn another card, they may recycle a nonempty waste if they have a recycle remaining. Turn the waste over without shuffling to form a new face-down stock, then reveal its top card.
 
 Do not recycle immediately when the last stock card is discarded. The turn ends first, giving the opponent a chance to load onto the waste. If both stock and waste are empty, there is nothing to recycle.
+
+### Recycle limit
+
+- Each player may recycle their own waste at most **1 time per game** by default.
+- The limit is a game setting shared by both players. A value of 0 disables recycling.
+- Count a recycle when the waste is actually turned into a new stock. Revealing a stock card or discarding does not consume a recycle.
+- Once a player reaches the limit, their waste stays in place and cannot become a stock again. The opponent may still load onto it under the normal loading rules.
+- A player with no stock and no remaining recycles may continue making legal moves from available cards. If no continuation remains, their turn ends without a discard.
+- Recycle counts reset when a new game begins and are saved with the game state.
+
+**Editable decision:** Adjust the default or allowed settings here if desired.
 
 ## 10. Errors and calling Crapette
 
@@ -136,7 +147,7 @@ Traditional match scoring awards the winner 30 points plus one point per card re
 - The computer continues during its turn, then stops when its turn ends. The human can act only during their turn.
 - The computer must not inspect hidden stock or reserve cards when choosing moves.
 - The engine enforces priorities for both players and reports why a command is rejected.
-- Save and restore the active player, face-up stock card, all piles and any pending turn state.
+- Save and restore the active player, face-up stock card, all piles, recycle counts and any pending turn state.
 
 **Editable decisions:** Choose whether to show a turn handoff animation, how quickly the computer plays, and whether to support undo. These are app choices.
 
@@ -150,6 +161,8 @@ Traditional match scoring awards the winner 30 points plus one point per card re
 6. A blocked player discards a revealed stock card and hands over the turn. The computer never loops through stock recycling without a turn handoff.
 7. Clearing the reserve alone does not win while stock or waste cards remain.
 8. An older save using direct waste play or continuous play requires a rules migration or a fresh game before using this ruleset.
+9. With the default limit, a player can recycle once. A second attempt is rejected and leaves the waste unchanged.
+10. A player who has exhausted their recycles can still play available reserve and tableau cards. If no continuation exists, the turn ends.
 
 ## Sources and variant choices
 
