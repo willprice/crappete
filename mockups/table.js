@@ -77,7 +77,7 @@ function personal(id,seat,human) {
   const wasteTarget=selected && !human && canLoad(sourceCode(),seat.waste);
   const waste=face(seat.waste,wasteTarget?'target':'',wasteTarget?'load:waste':'');
   $(id).innerHTML=[
-    ['Reserve',reserve],['Stock',back()],['Waste',waste]
+    ['Stock',back()],['Waste',waste],['Reserve',reserve]
   ].map(([label,content])=>'<div class="personal-slot">'+content+'<span class="card-label">'+label+'</span></div>').join('');
 }
 function renderHouse(index) {

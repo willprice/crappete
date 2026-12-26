@@ -1,6 +1,6 @@
 # Table mockup
 
-Open [table.html](table.html) in a browser to review the desktop and landscape tablet layouts. The preview has eight shared tableau piles split around a two-column, four-row foundation grid, with the opponent's personal piles above and yours below.
+Open [table.html](table.html) in a browser to review the desktop and landscape tablet layouts. The preview has eight shared tableau piles split around a two-column, four-row foundation grid, with the opponent's personal piles above and yours below. Both personal rows read Stock, Waste, Reserve from left to right.
 
 Each tableau row aligns with a foundation row. Cards spread horizontally outward from the center, to the left on the left side and to the right on the right side. Every tableau card is visible in its fan. Select an exposed card or your reserve to highlight destinations, then select a destination to preview a move. The size switch changes the preview width and Reset layout restores the sample cards.
 
