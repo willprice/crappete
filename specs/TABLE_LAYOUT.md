@@ -1,6 +1,6 @@
 # Approved desktop and tablet table layout
 
-The layout in [mockups/table.html](../mockups/table.html) is approved for desktop and landscape tablet. Card-face artwork remains open for selection.
+The layout in [mockups/table.html](../mockups/table.html) is approved for desktop and landscape tablet. English-pattern number cards and aces are selected, with the original illustrated court cards and red ink retained.
 
 - Place the foundations in the center, in two columns and four rows. Group each suit into one row.
 - Place four shared tableau houses on each side, aligned with the four foundation rows.
@@ -9,6 +9,6 @@ The layout in [mockups/table.html](../mockups/table.html) is approved for deskto
 - Place the opponent's personal piles above the shared area and the player's below it.
 - Arrange both personal rows from left to right as Stock, Waste, Reserve.
 
-Card faces should keep corner indices and central pips in separate areas without overlap. The final card-face style is pending review of the [card design studies](../mockups/decks.html).
+Card faces should keep corner indices and central pips in separate areas without overlap. Use the [English-pattern artwork](../mockups/english-pattern/README.md) selected from the card design studies. Tableau cards show their rank and suit along the outward-facing edge when covered.
 
 This specification covers desktop and landscape tablet. Phone layout remains open.

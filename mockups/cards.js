@@ -42,5 +42,15 @@ window.CardArt = (() => {
     return action ? '<button class="'+cls+'" data-action="'+action+'" aria-label="'+label+'">'+content+'</button>' :
       '<div class="'+cls+'" role="img" aria-label="'+label+'">'+content+'</div>';
   }
-  return {face};
+  function pattern(code,extra='',action='') {
+    if(!code) return '<div class="card empty" aria-label="Empty pile">·</div>';
+    const s=code[0], r=code.slice(1), label=r+' of '+names[s];
+    if(['J','Q','K'].includes(r)) return face(code,extra,action);
+    const cls='card pattern-face '+(['D','H'].includes(s)?'red ':'')+extra;
+    const content='<img class="face-art" src="english-pattern/'+code+'.svg" alt="" draggable="false">'+
+      '<span class="pattern-index" aria-hidden="true">'+r+icon(s)+'</span>';
+    return action ? '<button class="'+cls+'" data-action="'+action+'" aria-label="'+label+'">'+content+'</button>' :
+      '<div class="'+cls+'" role="img" aria-label="'+label+'">'+content+'</div>';
+  }
+  return {face,pattern};
 })();

@@ -6,6 +6,6 @@ Each tableau row aligns with a foundation row. Cards spread horizontally outward
 
 See the [desktop screenshot](desktop.png) and [tablet screenshot](tablet.png).
 
-Compare four [card-face designs](decks.html) and preview each on the approved table layout. The card artwork is open for review. The [ten of spades comparison](spades.html) includes public-domain references, links to Waddingtons photographs and a spacing proposal.
+Compare four [card-face designs](decks.html) and preview each on the approved table layout. The selected table artwork uses the [English pattern](english-pattern/README.md). The [ten of spades comparison](spades.html) includes public-domain references, links to Waddingtons photographs and a spacing proposal.
 
 This is a standalone design study with sample cards. It does not run the game engine or implement full turns.

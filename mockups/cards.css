@@ -11,7 +11,7 @@
 .card.covered .index.reverse,.card.covered .pips,.card.covered .court{display:none}
 #left .card.covered .index{left:auto;right:7%}
 .reset{text-decoration:none}
-[data-deck=english]{--paper:linear-gradient(145deg,#fffef6,#f4edda);--edge:#b7a98c;--black-ink:#20352b;--red-ink:#ad3430}
+[data-deck=english],[data-deck=pattern]{--paper:linear-gradient(145deg,#fffef6,#f4edda);--edge:#b7a98c;--black-ink:#20352b;--red-ink:#ad3430}
 [data-deck=victorian]{--paper:linear-gradient(135deg,#fbf3df,#e9d6ad);--edge:#9b7545;--black-ink:#393127;--red-ink:#8c2d37}
 [data-deck=victorian] .card:not(.back):not(.empty):after{content:"";position:absolute;inset:19% 5%;border:1px solid #a3834b77;border-radius:35% 9%;pointer-events:none}
 [data-deck=victorian] .pip svg{stroke:currentColor;stroke-width:1.2;fill:none}
@@ -24,3 +24,12 @@
 [data-deck=minimal] .card .pip{width:20%;height:14%}
 [data-deck=minimal] .court{border:0;background:none}
 [data-deck=minimal] .court svg{width:85%;height:85%;filter:grayscale(1)}
+/* Selected English-pattern artwork. */
+.card.pattern-face{padding:0;overflow:hidden;background:#fff;border:1px solid #bbb;color:#111}
+.pattern-face .face-art{display:block;width:100%;height:100%;pointer-events:none}
+.pattern-index{display:none}
+.pattern-face.covered .face-art{visibility:hidden}
+.pattern-face.covered .pattern-index{position:absolute;top:4%;left:5%;display:flex;gap:1px;align-items:center;font:700 var(--index-size,14px)/1 Georgia,serif}
+.pattern-index svg{width:.72em;height:.72em}
+.pattern-face.red .pattern-index{color:#ad3430}
+#left .pattern-face.covered .pattern-index{left:auto;right:5%}

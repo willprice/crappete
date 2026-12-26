@@ -3,7 +3,9 @@ const suits = {C:'club',D:'diamond',H:'heart',S:'spade'};
 const suitNames = {C:'Clubs',D:'Diamonds',H:'Hearts',S:'Spades'};
 const rankValue = r => ({A:1,J:11,Q:12,K:13}[r] || Number(r));
 const suitIcon = s => '<svg aria-hidden="true" viewBox="0 0 32 32"><use href="#'+suits[s]+'"/></svg>';
-const face = CardArt.face;
+const requestedDeck = new URLSearchParams(location.search).get('deck');
+const deck = ['english','victorian','french','minimal'].includes(requestedDeck) ? requestedDeck : 'pattern';
+const face = deck === 'pattern' ? CardArt.pattern : CardArt.face;
 function back() {
   return '<div class="card back" role="img" aria-label="Face-down stock"><span class="back-medallion">'+suitIcon('S')+'</span></div>';
 }
@@ -109,6 +111,4 @@ if (new URLSearchParams(location.search).get('view') === 'tablet') {
   document.querySelector('[data-view=tablet]').click();
 }
 
-const deck = new URLSearchParams(location.search).get('deck');
-if (['english','victorian','french','minimal'].includes(deck)) document.body.dataset.deck=deck;
-else document.body.dataset.deck='english';
+document.body.dataset.deck=deck;
