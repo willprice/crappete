@@ -1,0 +1,139 @@
+# Crapette / Russian Bank rules specification
+
+**Status:** Draft for editing  
+**Baseline:** Traditional two-player Russian Bank as described by Pagat, with choices called out where published rules vary. This is a proposed rules contract for the game. The current implementation has not yet been brought into agreement with this draft.
+
+## 1. Objective
+
+Be the first player to empty your reserve, stock and waste. Cards in the shared tableau and foundations do not count toward this objective. A card may be played into either player's piles where the rules allow it, regardless of its original deck.
+
+## 2. Cards and setup
+
+- Use two standard 52-card decks without jokers. Distinct backs help identify the decks after play.
+- Each player shuffles a deck. For physical play, the opponent cuts or shuffles it.
+- Deal 13 cards to each player's reserve (also called the crapette). Keep the bottom 12 face down and turn the top card face up.
+- Deal four cards face up from each deck into four separate tableau houses. There are eight shared houses in total.
+- The remaining 35 cards form each player's face-down stock (also called the hand or talon).
+- Each player has an initially empty waste (écart).
+- Place eight empty foundation spaces between the two groups of houses. There are two foundations per suit. The app displays them in four suit rows and two columns.
+
+## 3. Who starts
+
+The player with the lower-ranked exposed reserve card starts. Ace is low and king is high. If the ranks tie, compare the corresponding dealt house cards in order from the reserve outward until a rank differs.
+
+**Editable decision:** If all five compared ranks tie, choose a starter at random. Some published versions instead use the higher reserve card to start.
+
+## 4. Turn structure
+
+Players alternate turns. A turn may contain several moves. Only the active player moves cards. A player can continue making legal moves until they choose to turn a stock card or must end the turn.
+
+1. Resolve compulsory foundation moves and reserve priority before other moves.
+2. Make any other legal moves desired using available cards.
+3. When no compulsory move remains, turn the top stock card face up if continuing. First fill empty tableau houses from the reserve if possible.
+4. The revealed stock card is immediately available. Play it legally and resolve any compulsory moves it opens. The player may then continue and turn another stock card.
+5. If the revealed card cannot be played or the player elects to discard it when no compulsory move applies, place it face up on their waste. This ends the turn.
+
+A player may make voluntary moves before turning a stock card. They must turn a stock card when no legal continuation remains and the stock is available. A player may not discard a card that must be played to a foundation.
+
+## 5. Available cards
+
+During a turn, the active player may use:
+
+- The exposed top card of their own reserve.
+- The exposed outermost card of any of the eight shared tableau houses.
+- The currently revealed stock card, if one has been turned.
+
+When a reserve card is played, reveal the next reserve card immediately. An empty reserve stays empty.
+
+In this baseline, a player's own waste is not a direct source of moves. The opponent may load onto that waste. The waste becomes a stock only when recycling. Some variants allow playing from one's own waste directly.
+
+## 6. Legal destinations
+
+### Foundations
+
+An empty foundation accepts an ace. Build upward in the same suit, one rank at a time from ace through king. A completed king cannot receive more cards. Both players may use every foundation.
+
+### Shared tableau
+
+Build downward by one rank, alternating red and black. For example, a red seven may be placed on a black eight. An empty house accepts any available card, subject to the reserve priority in section 7.
+
+Move only one exposed card at a time. Moving a sequence as a group is prohibited. A sequence can be rearranged through individual legal moves using available spaces.
+
+### Opponent's reserve and waste
+
+An available card may be placed on the exposed card of the opponent's reserve or waste if it has the same suit and is exactly one rank higher or lower. Ace and king do not wrap around.
+
+For example, a heart eight or ten may be placed on a heart nine. The newly placed card becomes the exposed card of that pile. The opponent cannot move a loaded card directly from their waste under this baseline.
+
+**Editable decision:** Define what happens when the opponent's reserve is empty. This draft allows loading only onto a nonempty exposed reserve or waste. An empty pile has no rank to match.
+
+### Forbidden destinations and sources
+
+- Do not place cards onto either stock.
+- Do not place cards onto your own reserve.
+- Do not place cards onto your own waste except to discard the revealed stock card and end the turn.
+- Do not take cards directly from the opponent's reserve, stock or waste.
+- Do not remove cards from foundations.
+
+## 7. Compulsory moves and priority
+
+Apply these rules before permitting a lower-priority action.
+
+1. If the top card of the active player's reserve can go to a foundation, play it there first.
+2. If any other available card can go to a foundation, play a foundation move. If several qualify, the player may choose among them.
+3. Before revealing a stock card, fill empty tableau houses from the active player's reserve while the reserve contains cards and spaces remain, unless a higher-priority foundation move applies.
+
+Moving cards to the opponent's piles and rearranging tableau cards are voluntary in this baseline. There is no requirement to search for a multi-move combination that uncovers a foundation card. Stricter variants impose additional priorities.
+
+**Editable decision:** Some French rule sets sanction only missed foundation moves. Pagat also treats revealing stock with a reserve and empty house as an error. Decide whether to enforce the full baseline or the narrower penalty rule.
+
+## 8. Stock and waste recycling
+
+When the stock is empty and the player needs to turn another card, turn the waste over without shuffling to form a new face-down stock. Then reveal its top card.
+
+Do not recycle immediately when the last stock card is discarded. The turn ends first, giving the opponent a chance to load onto the waste. If both stock and waste are empty, there is nothing to recycle.
+
+## 9. Errors and calling Crapette
+
+In physical play, the opponent may call “Crapette!” or “Stop!” after an illegal move or missed compulsory move. Undo an illegal placement and end the turn. For a missed compulsory move, undo the attempted move, perform the compulsory move and end the turn. The opponent then takes over.
+
+**Editable decision for the app:** Proposed default is to prevent illegal moves and enforce compulsory moves in the engine. Show a short explanation for a rejected action. No manual penalty or calling mechanic is required unless we choose to simulate mistakes.
+
+## 10. Ending and scoring
+
+A player wins immediately when their reserve, stock and waste are all empty. Shared tableau and foundation cards do not prevent a win.
+
+A stalemate occurs when neither player can make further progress from their reserve or stock. Do not treat a single blocked turn or a single empty stock as a stalemate. A digital implementation should detect repeated complete positions across turns and verify that no progress is available.
+
+Traditional match scoring awards the winner 30 points plus one point per card remaining in the opponent's stock and waste and two points per card in the opponent's reserve. For stalemate, compare remaining-card totals using those weights. The player with the lower total scores the difference, with no 30-point bonus.
+
+**Editable decisions:** Use a single-game win/loss initially or add match scoring. Decide how to record equal stalemate totals and any repeated-position limit.
+
+## 11. Single-player adaptation
+
+- A human plays against a computer using the same legal moves and priorities.
+- The computer continues during its turn, then stops when its turn ends. The human can act only during their turn.
+- The computer must not inspect hidden stock or reserve cards when choosing moves.
+- The engine enforces priorities for both players and reports why a command is rejected.
+- Save and restore the active player, face-up stock card, all piles and any pending turn state.
+
+**Editable decisions:** Choose whether to show a turn handoff animation, how quickly the computer plays, and whether to support undo. These are app choices.
+
+## 12. Acceptance examples
+
+1. A reserve ace can be played to an empty foundation. Attempting a tableau move first is rejected.
+2. A visible tableau five of hearts can go on a six of clubs. A six of diamonds cannot go on a seven of hearts.
+3. A player with a nonempty reserve and an empty house cannot reveal a stock card until the house is filled or the reserve is exhausted.
+4. A spade nine can be loaded onto the opponent's spade ten or eight, but not a heart ten.
+5. A discarded last stock card ends the turn. Recycling waits until the next time that player needs to reveal a stock card.
+6. A blocked player discards a revealed stock card and hands over the turn. The computer never loops through stock recycling without a turn handoff.
+7. Clearing the reserve alone does not win while stock or waste cards remain.
+8. An older save using direct waste play or continuous play requires a rules migration or a fresh game before using this ruleset.
+
+## Sources and variant choices
+
+- [Pagat — Russian Bank](https://www.pagat.com/patience/crapette.html) provides the baseline for available cards, loading, priorities, turn structure and scoring.
+- [BM Web — La Crapette](https://www.bmweb.fr/crapette/index.php) describes a French version with shared columns and a narrower compulsory-move penalty.
+- [Crapette.org — Les règles du jeu](https://www.crapette.org/regle-crapette/) provides another French presentation of the deal and play.
+
+The published descriptions differ on starting player, waste access and compulsory moves. The decisions above are editable proposals. Review them before changing the engine.

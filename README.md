@@ -2,7 +2,7 @@
 
 An offline, single-player Android card game inspired by Russian Bank, with a computer opponent.
 
-See [Architecture](ARCH.md) for the hexagonal design and rules variant, and [Development log](CHANGELOG.md) for environment changes.
+See the editable [Rules specification](RULES_SPEC.md), [Architecture](ARCH.md) and [Development log](CHANGELOG.md). The draft rules await review before engine changes.
 
 ## Build
 
