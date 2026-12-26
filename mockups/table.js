@@ -3,37 +3,7 @@ const suits = {C:'club',D:'diamond',H:'heart',S:'spade'};
 const suitNames = {C:'Clubs',D:'Diamonds',H:'Hearts',S:'Spades'};
 const rankValue = r => ({A:1,J:11,Q:12,K:13}[r] || Number(r));
 const suitIcon = s => '<svg aria-hidden="true" viewBox="0 0 32 32"><use href="#'+suits[s]+'"/></svg>';
-const pipPositions = {
-  1:[[50,50]],2:[[50,26],[50,74]],3:[[50,26],[50,50],[50,74]],
-  4:[[29,26],[71,26],[29,74],[71,74]],
-  5:[[29,26],[71,26],[50,50],[29,74],[71,74]],
-  6:[[29,24],[71,24],[29,50],[71,50],[29,76],[71,76]],
-  7:[[29,24],[71,24],[50,37],[29,50],[71,50],[29,76],[71,76]],
-  8:[[29,24],[71,24],[50,37],[29,50],[71,50],[50,63],[29,76],[71,76]],
-  9:[[29,23],[71,23],[29,41],[71,41],[50,50],[29,59],[71,59],[29,77],[71,77]],
-  10:[[29,23],[71,23],[50,32],[29,41],[71,41],[29,59],[71,59],[50,68],[29,77],[71,77]]
-};
-function court(s) {
-  return '<span class="court"><svg viewBox="0 0 50 64" aria-hidden="true">'+
-    '<path d="M9 14 7 4l10 6 8-9 8 9 10-6-2 10z" fill="#b19453" stroke="#72582e" stroke-width="1.5"/>'+
-    '<path d="M10 16h30v4H10z" fill="#ab8846"/>'+
-    '<path d="M17 21c-6 6-4 15 1 20l-9 16 16 6 16-6-9-16c5-5 7-14 1-20z" fill="#b59b65" stroke="#735b35" stroke-width="1.4"/>'+
-    '<path d="M20 23c-4 8-2 15 5 18 7-3 9-10 5-18z" fill="#f0dab0" stroke="#735b35"/>'+
-    '<path d="M14 45l11 13 11-13m-20 9 9 6 9-6" fill="none" stroke="#735b35" stroke-width="1.5"/>'+
-    '<path d="M25 43l5 6-5 6-5-6z" fill="currentColor"/>'+
-    '</svg></span>';
-}
-function face(code, extra='', action='') {
-  if (!code) return '<div class="card empty" aria-label="Empty pile">·</div>';
-  const s=code[0], r=code.slice(1), value=rankValue(r);
-  let body='<span class="index">'+r+suitIcon(s)+'</span>';
-  if(value>10) body+=court(s);
-  else body+=(pipPositions[value]||[]).map(([x,y])=>'<span class="pip" style="left:'+x+'%;top:'+y+'%">'+suitIcon(s)+'</span>').join('');
-  const cls='card '+(['D','H'].includes(s)?'red ':'')+extra;
-  const name=r+' of '+suitNames[s];
-  return action ? '<button class="'+cls+'" data-action="'+action+'" aria-label="'+name+'">'+body+'</button>' :
-    '<div class="'+cls+'" role="img" aria-label="'+name+'">'+body+'</div>';
-}
+const face = CardArt.face;
 function back() {
   return '<div class="card back" role="img" aria-label="Face-down stock"><span class="back-medallion">'+suitIcon('S')+'</span></div>';
 }
@@ -138,3 +108,7 @@ render();
 if (new URLSearchParams(location.search).get('view') === 'tablet') {
   document.querySelector('[data-view=tablet]').click();
 }
+
+const deck = new URLSearchParams(location.search).get('deck');
+if (['english','victorian','french','minimal'].includes(deck)) document.body.dataset.deck=deck;
+else document.body.dataset.deck='english';
