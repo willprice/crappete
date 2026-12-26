@@ -3,6 +3,8 @@
 **Status:** Draft for editing  
 **Baseline:** Traditional two-player Russian Bank as described by Pagat, with choices called out where published rules vary. This is a proposed rules contract for the game. The current implementation has not yet been brought into agreement with this draft.
 
+See [OPTIONS.md](OPTIONS.md) for configurable settings and defaults.
+
 ## 1. Vocabulary
 
 | Term | Meaning |

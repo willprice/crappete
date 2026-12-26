@@ -14,3 +14,4 @@
 - Added an editable traditional Crapette rules specification with source references and explicit variant decisions.
 - Added a proposed per-player waste recycle limit of one to the rules specification.
 - Documented separate settings for skipping compulsory moves and calling Crapette, with illegal placements always blocked.
+- Moved the rules into `specs/RULES.md` and added `specs/OPTIONS.md` for settings and defaults.

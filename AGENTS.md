@@ -2,7 +2,7 @@
 
 ## Canonical specifications
 
-- [RULES_SPEC.md](RULES_SPEC.md) is the canonical source of truth for game rules and behavior.
+- The [specs/](specs/) directory is the canonical source of truth for game behavior. Start with [RULES.md](specs/RULES.md) and [OPTIONS.md](specs/OPTIONS.md).
 - Treat deviations between the implementation and the specification as implementation bugs. Fix the implementation and its tests to match the specification.
 - Never change the specification merely to match existing code or failing tests. Change it only when the user requests or approves a rules change.
 - If the specification is ambiguous or internally inconsistent, identify the ambiguity and ask the user before choosing a rule.
