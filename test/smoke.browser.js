@@ -50,7 +50,10 @@ async function main() {
     await call('Runtime.enable');
     for(let i=0;i<100;i++) { if(await evaluate("document.querySelectorAll('#foundations button').length === 8")) break; await sleep(100); }
     assert.equal(await evaluate("document.querySelectorAll('#foundations button').length"),8);
-    assert.equal(await evaluate("document.querySelectorAll('#player-board button').length"),7);
+    assert.equal(await evaluate("document.querySelectorAll('#player-board button').length"),3);
+    assert.equal(await evaluate("document.querySelectorAll('#opponent-board button').length"),3);
+    assert.equal(await evaluate("document.querySelectorAll('#table-left button').length"),4);
+    assert.equal(await evaluate("document.querySelectorAll('#table-right button').length"),4);
     await evaluate("document.querySelector('#help').click()");
     assert.equal(await evaluate("document.querySelector('dialog').open"),true);
     await evaluate("document.querySelector('#close').click()");
@@ -59,6 +62,7 @@ async function main() {
     assert.equal(state.players[0].waste.length,1);
     await evaluate("document.querySelector('#player-board [data-zone=waste]').click()");
     assert.match(await evaluate("document.querySelector('#status').textContent"),/highlighted/);
+    await evaluate("document.querySelector('#player-board [data-zone=waste]').click()");
     let current = state;
     let move = legalMoves(current,0).find(m=>m.type==='move');
     for(let i=0; !move && i<35; i++) {
@@ -68,18 +72,18 @@ async function main() {
     }
     assert.ok(move,'a playable card should be available');
     const source = move.source.zone === 'tableau'
-      ? '#player-board [data-zone=tableau][data-index="'+move.source.index+'"]'
+      ? '[data-zone=tableau][data-index="'+move.source.index+'"]'
       : '#player-board [data-zone='+move.source.zone+']';
     const target = move.target.zone === 'foundation'
       ? '#foundations [data-index="'+move.target.index+'"]'
-      : '#player-board [data-zone=tableau][data-index="'+move.target.index+'"]';
+      : '[data-zone=tableau][data-index="'+move.target.index+'"]';
     await evaluate("document.querySelector("+JSON.stringify(source)+").click()");
     await evaluate("document.querySelector("+JSON.stringify(target)+").click()");
     const played = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
     assert.ok(played.revision > current.revision,'selected move should be applied');
     await sleep(1200);
     const after = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
-    assert.ok(after.revision > state.revision,'computer should make a move');
+    assert.ok(after.revision > played.revision,'computer should make a move');
     await call('Page.reload');
     for(let i=0;i<100;i++) { if(await evaluate("document.querySelectorAll('#foundations button').length === 8")) break; await sleep(100); }
     assert.deepEqual((await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))")).players[0],played.players[0]);

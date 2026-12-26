@@ -9,7 +9,7 @@ const computer = createComputer();
 const $ = id => document.getElementById(id);
 const suits = ['♣','♥','♦','♠'];
 const ranks = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-let selected = null, timer = null, idle = 0;
+let selected = null, timer = null, thinking = false, computerBlocked = false;
 const matches = (a,b) => a && b && a.zone === b.zone && a.index === b.index;
 function card(id, extra = '') {
   if (id == null) return '<span class="card empty '+extra+'">·</span>';
@@ -20,18 +20,17 @@ function zoneButton(inner,label,action,zone,index,extra='') {
   return '<div class="zone"><button class="zone-button '+extra+'" data-action="'+action+'" data-zone="'+zone+'" '+(index == null?'':'data-index="'+index+'"')+' aria-label="'+label+'">'+inner+'</button><span class="label">'+label+'</span></div>';
 }
 function renderSeat(p, human) {
-  const sel = human ? selected : null;
   const stock = p.stock.length ? '<span class="card back"></span>' : '<span class="card empty">↻</span>';
-  let html = '<div class="zones">';
-  html += zoneButton(card(top(p.reserve)), 'Reserve '+p.reserve.length, human?'source':'none','reserve',null,matches(sel,{zone:'reserve'})?'selected':'');
-  html += zoneButton(stock,'Stock '+p.stock.length,human?'stock':'none','stock');
-  html += zoneButton(card(top(p.waste)),'Waste',human?'source':'none','waste',null,matches(sel,{zone:'waste'})?'selected':'');
-  p.tableau.forEach((pile,index) => {
-    const ref = {zone:'tableau',index};
-    const legal = human && sel && game.legal(0).some(m => m.type==='move' && matches(m.source,sel) && matches(m.target,ref));
-    html += zoneButton(card(top(pile)), 'Table '+(index+1),human?'table':'none','tableau',index, matches(sel,ref)?'selected':legal?'legal':'');
-  });
-  return html+'</div>';
+  return '<div class="zones">'+
+    zoneButton(card(top(p.reserve)), 'Reserve '+p.reserve.length, human?'source':'none','reserve',null,matches(selected,{zone:'reserve'}) && human?'selected':'')+
+    zoneButton(stock,'Stock '+p.stock.length,human?'stock':'none','stock')+
+    zoneButton(card(top(p.waste)),'Waste',human?'source':'none','waste',null,matches(selected,{zone:'waste'}) && human?'selected':'')+'</div>';
+}
+function renderTable(pile,index) {
+  const ref = {zone:'tableau',index};
+  const legal = selected && game.legal(0).some(m=>m.type==='move' && matches(m.source,selected) && matches(m.target,ref));
+  return zoneButton(card(top(pile)), 'Table '+(index+1)+' · '+pile.length,'table','tableau',index,
+    matches(selected,ref)?'selected':legal?'legal':'');
 }
 function render() {
   const state = game.snapshot();
@@ -39,29 +38,36 @@ function render() {
   $('player-board').innerHTML = renderSeat(state.players[0],true);
   $('opponent-count').textContent = state.players[1].reserve.length+' reserve cards';
   $('player-count').textContent = state.players[0].reserve.length+' reserve cards';
+  $('table-left').innerHTML = state.tableau.slice(0,4).map((p,i)=>renderTable(p,i)).join('');
+  $('table-right').innerHTML = state.tableau.slice(4).map((p,i)=>renderTable(p,i+4)).join('');
   $('foundations').innerHTML = state.foundations.map((f,index) => {
     const ref = {zone:'foundation',index};
-    const legal = selected && game.legal(0).some(m => m.type==='move' && matches(m.source,selected) && matches(m.target,ref));
-    return '<button class="zone-button '+(legal?'legal':'')+'" data-action="foundation" data-index="'+index+'" aria-label="Foundation '+(index+1)+'">'+card(top(f))+'</button>';
+    const legal = selected && game.legal(0).some(m=>m.type==='move' && matches(m.source,selected) && matches(m.target,ref));
+    const face = f.length ? card(top(f)) : '<span class="card empty foundation-empty">'+suits[Math.floor(index/2)]+'</span>';
+    return '<button class="zone-button '+(legal?'legal':'')+'" data-action="foundation" data-index="'+index+'" aria-label="'+suits[Math.floor(index/2)]+' foundation '+(index%2+1)+'">'+face+'</button>';
   }).join('');
   $('status').textContent = state.winner !== null ? (state.winner === 0 ? 'You won the game!' : 'Computer wins. Deal a new game to play again.') :
-    selected ? 'Choose a highlighted destination, or select the card again to cancel.' : 'Select a card to move, or tap the stock to draw.';
+    selected ? 'Choose a highlighted destination, or select the card again to cancel.' :
+    thinking ? 'Computer is playing…' : computerBlocked ? 'Computer is blocked. It will check again after your next move.' : 'Select a card to move, or tap the stock to draw.';
 }
 function schedule() {
   clearTimeout(timer);
-  if (game.snapshot().winner !== null || idle >= 120) return;
+  thinking = false;
+  computerBlocked = false;
+  if (game.snapshot().winner !== null) return;
+  const cmd = computer.choose(game.snapshot(),game.legal(1));
+  if (!cmd) { computerBlocked = true; render(); return; }
+  thinking = true;
+  render();
   timer = setTimeout(() => {
-    const state = game.snapshot(), legal = game.legal(1);
-    const cmd = computer.choose(state,legal);
-    if (!cmd) return;
-    idle = cmd.type === 'move' && cmd.target.zone === 'foundation' ? 0 : idle + 1;
+    thinking = false;
     game.dispatch(1,cmd);
     schedule();
   }, 850);
 }
 game.subscribe(event => {
-  if (event.type === 'dealt') { selected = null; idle = 0; computer.reset(); }
-  if (event.player === 0) idle = 0;
+  if (event.type === 'dealt') { selected = null; computer.reset(); }
+  if (event.player === 0) { selected = null; computer.reset(); }
   render();
 });
 function submit(cmd) {
@@ -77,19 +83,19 @@ document.addEventListener('click', e => {
   const ref = {zone:b.dataset.zone, ...(index === undefined ? {} : {index})};
   if (action === 'foundation' || action === 'table') {
     if (action === 'foundation') { ref.zone = 'foundation'; ref.index = index; }
-    const move = selected && game.legal(0).find(m => m.type === 'move' && matches(m.source,selected) && matches(m.target,ref));
+    const move = selected && game.legal(0).find(m=>m.type==='move' && matches(m.source,selected) && matches(m.target,ref));
     if (move && submit(move)) return;
   }
   if (action === 'source' || action === 'table') {
-    const p = game.snapshot().players[0];
-    const pile = ref.zone === 'tableau' ? p.tableau[index] : p[ref.zone];
+    const state = game.snapshot();
+    const pile = ref.zone === 'tableau' ? state.tableau[index] : state.players[0][ref.zone];
     selected = pile && pile.length && !matches(selected,ref) ? ref : null;
     render();
   }
 });
 const dialog = $('dialog');
 function showRules() {
-  $('dialog-content').innerHTML = '<h2>How to play</h2><p>Race the computer to clear all your cards. Both players build on the eight shared foundations.</p><ol><li>Tap a reserve, waste or table card, then a highlighted destination.</li><li>Foundations build up in the same suit from ace to king.</li><li>Your four table piles build down in alternating colors. Move one exposed card at a time.</li><li>Fill an empty table pile from your reserve first, then your waste if the reserve is empty.</li><li>Tap the stock to turn a card onto the waste. When the stock is empty, tap it to recycle the waste.</li></ol><p>Play continuously. The first player to clear every pile wins.</p>';
+  $('dialog-content').innerHTML = '<h2>How to play</h2><p>Race the computer to clear your cards. Both players can use all eight shared tables and foundations.</p><ol><li>Tap a reserve, waste or shared table card, then a highlighted destination.</li><li>Foundations build up in the same suit from ace to king. Each suit has two foundations.</li><li>Shared tables build down in alternating colors. Move one exposed card at a time.</li><li>Fill an empty table from your reserve first, then your waste if your reserve is empty.</li><li>Tap the stock to turn a card onto the waste. When the stock is empty, tap it to recycle the waste.</li></ol><p>Play continuously. The first player to clear all their cards wins.</p>';
   dialog.showModal();
 }
 $('help').onclick = $('rules').onclick = showRules;

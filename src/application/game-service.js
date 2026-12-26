@@ -4,7 +4,7 @@ const {requireIO} = require('../ports/index');
 const clone = x => JSON.parse(JSON.stringify(x));
 function createGameService({storage, events, random = Math.random}) {
   requireIO({storage, events});
-  let state = storage.load() || domain.deal(random);
+  let state = domain.migrate(storage.load()) || domain.deal(random);
   function emit(type, extra = {}) {
     storage.save(clone(state));
     events.publish({type, state:clone(state), ...extra});

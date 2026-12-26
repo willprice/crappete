@@ -4,7 +4,7 @@ function createBrowserIO(storage) {
   const listeners = new Set();
   return {
     storage: {
-      load() { try { const s = JSON.parse(storage.getItem(key)); return s && s.version === 1 ? s : null; } catch { return null; } },
+      load() { try { const s = JSON.parse(storage.getItem(key)); return s && [1,2].includes(s.version) ? s : null; } catch { return null; } },
       save(s) { try { storage.setItem(key, JSON.stringify(s)); } catch { /* Storage can be unavailable. */ } }
     },
     events: {

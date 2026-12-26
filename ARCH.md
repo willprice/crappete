@@ -12,11 +12,13 @@ Crapette uses hexagonal architecture (ports and adapters). The Android activity 
 
 ## Flow
 
-The table or computer submits a command to the application. The domain validates it and returns a new state. The application saves the snapshot and publishes an event. The table renders the snapshot and the computer schedules its next command. Commands rejected by the domain leave the state unchanged.
+The table or computer submits a command to the application. The domain validates it and returns a new state. The application saves the snapshot and publishes an event. The table renders the snapshot and the computer schedules its next command. The computer pauses when no unvisited move is reachable through the stock cycle, and checks again after a player command. Commands rejected by the domain leave the state unchanged.
 
 ## Rules variant
 
-Each player has a 52-card deck, a 13-card reserve, four tableau piles and a stock and waste. Eight shared foundations build by suit from ace to king. Each player builds their own tableau downward in alternating colors. A vacant tableau is filled from the reserve first, then the waste when available. Only single exposed cards move. The first player to clear their cards wins. Stock is turned one card at a time and recycled when exhausted.
+Each player has a 52-card deck, a 13-card reserve, a stock and a waste. Eight shared tableau piles build downward in alternating colors. Either player may move an exposed card from any tableau. A vacant tableau is filled from the acting player’s reserve first, then their waste when available. Eight shared foundations build by suit from ace to king, with two foundations per suit arranged in four rows. The first player whose cards have all reached foundations wins. Stock is turned one card at a time and recycled when exhausted.
+
+Version 1 saves are migrated to the shared-table layout when loaded.
 
 ## Delivery
 

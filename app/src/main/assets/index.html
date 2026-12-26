@@ -9,10 +9,14 @@
   <section class="board" aria-label="Card table">
     <div class="seat opponent"><div class="avatar">♞</div><div><div class="seat-name">Computer</div><div class="seat-caption" id="opponent-count"></div></div><span class="live-dot"></span></div>
     <div id="opponent-board"></div>
-    <div class="center">
-      <div class="section-heading"><span></span><strong>Shared foundations</strong><span></span></div>
-      <div class="foundations" id="foundations"></div>
-      <div class="foundation-note">Build up by suit · Ace to King</div>
+    <div class="shared-area">
+      <div class="shared-heading"><span></span>Shared table<span></span></div>
+      <div class="shared-grid">
+        <div class="table-column" id="table-left"></div>
+        <div class="foundation-grid" id="foundations"></div>
+        <div class="table-column" id="table-right"></div>
+      </div>
+      <div class="foundation-note">Foundations · Ace to King by suit</div>
     </div>
     <div id="player-board"></div>
     <div class="seat player"><div class="avatar human">♙</div><div><div class="seat-name">You</div><div class="seat-caption" id="player-count"></div></div><span class="turn-label">PLAYER 01</span></div>

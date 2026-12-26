@@ -2,6 +2,7 @@
 const rank = id => id % 13 + 1;
 const suit = id => Math.floor(id % 52 / 13);
 const red = id => suit(id) === 1 || suit(id) === 2;
+const top = pile => pile[pile.length - 1];
 function shuffle(cards, random) {
   for (let i = cards.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -10,20 +11,32 @@ function shuffle(cards, random) {
   return cards;
 }
 function deal(random = Math.random) {
+  const tableau = [];
   const players = [0, 1].map(p => {
     const deck = shuffle(Array.from({length:52}, (_, i) => p * 52 + i), random);
     const reserve = deck.splice(0,13);
-    const tableau = Array.from({length:4}, () => [deck.pop()]);
-    return {reserve, tableau, stock:deck, waste:[]};
+    for (let i=0;i<4;i++) tableau.push([deck.pop()]);
+    return {reserve, stock:deck, waste:[]};
   });
-  return {version:1, players, foundations:Array.from({length:8}, () => []), winner:null, revision:0};
+  // Two foundations per suit, arranged in suit order.
+  return {version:2, players, tableau, foundations:Array.from({length:8}, () => []), winner:null, revision:0};
 }
-const top = pile => pile[pile.length - 1];
+function migrate(state) {
+  if (!state || state.version !== 1) return state;
+  const foundations = Array.from({length:8},()=>[]);
+  for (const pile of state.foundations) {
+    if (!pile.length) continue;
+    const start = suit(pile[0])*2;
+    const index = foundations[start].length ? start+1 : start;
+    foundations[index] = pile;
+  }
+  return {...state, version:2, foundations, tableau:state.players.flatMap(p=>p.tableau),
+    players:state.players.map(({reserve,stock,waste})=>({reserve,stock,waste}))};
+}
 function sourcePile(state, player, source) {
-  if (!source || !Number.isInteger(player) || player < 0 || player > 1) return null;
-  const p = state.players[player];
-  if (source.zone === 'reserve' || source.zone === 'waste') return p[source.zone];
-  if (source.zone === 'tableau' && Number.isInteger(source.index)) return p.tableau[source.index] || null;
+  if (!source || ![0,1].includes(player)) return null;
+  if (source.zone === 'reserve' || source.zone === 'waste') return state.players[player][source.zone];
+  if (source.zone === 'tableau' && Number.isInteger(source.index)) return state.tableau[source.index] || null;
   return null;
 }
 function legalMoves(state, player) {
@@ -31,23 +44,22 @@ function legalMoves(state, player) {
   const p = state.players[player], moves = [];
   if (p.stock.length) moves.push({type:'draw'});
   else if (p.waste.length) moves.push({type:'recycle'});
-  const sources = [{zone:'reserve'}, {zone:'waste'}, ...p.tableau.map((_,index) => ({zone:'tableau',index}))];
+  const sources = [{zone:'reserve'}, {zone:'waste'}, ...state.tableau.map((_,index) => ({zone:'tableau',index}))];
   for (const source of sources) {
     const pile = sourcePile(state, player, source);
     if (!pile.length) continue;
     const card = top(pile);
     state.foundations.forEach((f,index) => {
-      if ((!f.length && rank(card) === 1) || (f.length && suit(top(f)) === suit(card) && rank(top(f)) + 1 === rank(card)))
+      if (Math.floor(index/2) !== suit(card)) return;
+      if ((!f.length && rank(card) === 1) || (f.length && rank(top(f)) + 1 === rank(card)))
         moves.push({type:'move', source, target:{zone:'foundation',index}});
     });
-    p.tableau.forEach((t,index) => {
+    state.tableau.forEach((t,index) => {
       if (source.zone === 'tableau' && source.index === index) return;
-      // Vacancies must be filled from reserve, then waste, before other cards.
       if (!t.length) {
         const required = p.reserve.length ? 'reserve' : p.waste.length ? 'waste' : null;
         if (required && source.zone !== required) return;
         if (!required && source.zone === 'tableau' && pile.length === 1) return;
-        if (!required && source.zone === 'tableau') return;
         moves.push({type:'move', source, target:{zone:'tableau',index}});
       } else if (rank(top(t)) === rank(card) + 1 && red(top(t)) !== red(card)) {
         moves.push({type:'move', source, target:{zone:'tableau',index}});
@@ -69,11 +81,19 @@ function apply(state, player, command) {
   else if (command.type === 'recycle') { p.stock = p.waste.reverse(); p.waste = []; }
   else {
     const from = sourcePile(next,player,command.source);
-    const to = command.target.zone === 'foundation' ? next.foundations[command.target.index] : p.tableau[command.target.index];
+    const to = command.target.zone === 'foundation' ? next.foundations[command.target.index] : next.tableau[command.target.index];
     to.push(from.pop());
   }
   next.revision++;
-  if (!p.reserve.length && !p.stock.length && !p.waste.length && p.tableau.every(t => !t.length)) next.winner = player;
+  // A player's cards may be moved by either player on the shared table.
+  for (const who of [player,1-player]) {
+    const seat = next.players[who];
+    if (!seat.reserve.length && !seat.stock.length && !seat.waste.length &&
+        !next.tableau.flat().some(id=>Math.floor(id/52)===who)) {
+      next.winner = who;
+      break;
+    }
+  }
   return next;
 }
-module.exports = {rank,suit,red,top,deal,legalMoves,apply,sameCommand};
+module.exports = {rank,suit,red,top,deal,migrate,legalMoves,apply,sameCommand};

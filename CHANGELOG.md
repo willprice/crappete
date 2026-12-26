@@ -9,3 +9,5 @@
 - Copied Gradle caches into `/tmp/crapette-gradle` to avoid modifying the read-only home cache. Gradle downloaded missing build dependencies there and built the debug APK.
 - Generated the Gradle wrapper in the repository. Build outputs and local configuration are excluded from Git.
 - Ran Chromium smoke tests with the existing headless Chromium installation. Local Android emulator testing requires an available emulator or device.
+- Updated the computer to pause when no legal move is reachable through its stock and to avoid repeating tableau positions. Added regression tests.
+- Replaced private tables with eight shared tables flanking a four-row, two-column suit foundation grid. Migrated older saves and added shared-table and blocked-computer tests.
