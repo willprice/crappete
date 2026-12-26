@@ -20,7 +20,7 @@
 | Available card | An exposed card the active player may use as a source under the rules in section 6, including a revealed stock card. |
 | Load | Place an available card on the opponent’s reserve or waste when the suit and rank match the loading rule. |
 | Turn | The period in which one player may make a series of moves before play passes to the other player. |
-| Compulsory move | A move the active player must make before taking a lower-priority action. |
+| Compulsory move | A move the active player must make before taking a lower-priority action when compulsory moves are enforced. |
 | Recycle | Turn the waste over without shuffling to form a new stock when the stock is empty. Each player has a limited number of recycles per game. |
 | Stalemate | A position in which neither player can make further progress under the rules. |
 
@@ -98,7 +98,7 @@ For example, a heart eight or ten may be placed on a heart nine. The newly place
 
 ## 8. Compulsory moves and priority
 
-Apply these rules before permitting a lower-priority action.
+Apply these rules before permitting a lower-priority action when compulsory-move enforcement is enabled.
 
 1. If the top card of the active player's reserve can go to a foundation, play it there first.
 2. If any other available card can go to a foundation, play a foundation move. If several qualify, the player may choose among them.
@@ -106,7 +106,12 @@ Apply these rules before permitting a lower-priority action.
 
 Moving cards to the opponent's piles and rearranging tableau cards are voluntary in this baseline. There is no requirement to search for a multi-move combination that uncovers a foundation card. Stricter variants impose additional priorities.
 
-**Editable decision:** Some French rule sets sanction only missed foundation moves. Pagat also treats revealing stock with a reserve and empty house as an error. Decide whether to enforce the full baseline or the narrower penalty rule.
+### Compulsory-move setting
+
+- **Allow skipping compulsory moves** defaults to **off**. The engine requires the priorities above before allowing a lower-priority action.
+- When enabled, a player may choose a lower-priority legal action even when a compulsory move exists.
+- Card-placement rules remain enforced in both modes. Skipping does not allow an invalid suit, rank, source or destination.
+- This setting applies equally to the human and computer players.
 
 ## 9. Stock and waste recycling
 
@@ -125,11 +130,20 @@ Do not recycle immediately when the last stock card is discarded. The turn ends 
 
 **Editable decision:** Adjust the default or allowed settings here if desired.
 
-## 10. Errors and calling Crapette
+## 10. Illegal moves and calling Crapette
 
-In physical play, the opponent may call “Crapette!” or “Stop!” after an illegal move or missed compulsory move. Undo an illegal placement and end the turn. For a missed compulsory move, undo the attempted move, perform the compulsory move and end the turn. The opponent then takes over.
+The engine always prevents illegal moves, including moving an unavailable card or placing a card on an invalid destination. It should explain rejected actions without changing the game state.
 
-**Editable decision for the app:** Proposed default is to prevent illegal moves and enforce compulsory moves in the engine. Show a short explanation for a rejected action. No manual penalty or calling mechanic is required unless we choose to simulate mistakes.
+### Calling Crapette setting
+
+- **Allow calling Crapette** is an independent game setting. The proposed default is **off**.
+- When off, players cannot call Crapette or impose a penalty for a skipped compulsory move.
+- When on, and skipping compulsory moves is allowed, the opponent may call Crapette for a missed compulsory move before the turn ends.
+- A valid call undoes the lower-priority action, performs the compulsory move and ends the offending player’s turn. If several compulsory moves qualify, apply the priority order in section 8.
+- When compulsory moves are enforced, the engine rejects attempts to skip them. There is no missed move to call.
+- A call cannot succeed against an illegal placement because the engine prevents that placement in the first place.
+
+**Editable decision:** Confirm the penalty and timing for a call, including whether a call should be automatic against the computer.
 
 ## 11. Ending and scoring
 
@@ -146,14 +160,14 @@ Traditional match scoring awards the winner 30 points plus one point per card re
 - A human plays against a computer using the same legal moves and priorities.
 - The computer continues during its turn, then stops when its turn ends. The human can act only during their turn.
 - The computer must not inspect hidden stock or reserve cards when choosing moves.
-- The engine enforces priorities for both players and reports why a command is rejected.
+- The engine enforces the selected compulsory-move setting for both players and reports why a command is rejected. Calling Crapette is available only when enabled.
 - Save and restore the active player, face-up stock card, all piles, recycle counts and any pending turn state.
 
 **Editable decisions:** Choose whether to show a turn handoff animation, how quickly the computer plays, and whether to support undo. These are app choices.
 
 ## 13. Acceptance examples
 
-1. A reserve ace can be played to an empty foundation. Attempting a tableau move first is rejected.
+1. A reserve ace can be played to an empty foundation. With skipping disabled, attempting a tableau move first is rejected. With skipping enabled, an otherwise legal tableau move is permitted.
 2. A visible tableau five of hearts can go on a six of clubs. A six of diamonds cannot go on a seven of hearts.
 3. A player with a nonempty reserve and an empty house cannot reveal a stock card until the house is filled or the reserve is exhausted.
 4. A spade nine can be loaded onto the opponent's spade ten or eight, but not a heart ten.
@@ -163,6 +177,10 @@ Traditional match scoring awards the winner 30 points plus one point per card re
 8. An older save using direct waste play or continuous play requires a rules migration or a fresh game before using this ruleset.
 9. With the default limit, a player can recycle once. A second attempt is rejected and leaves the waste unchanged.
 10. A player who has exhausted their recycles can still play available reserve and tableau cards. If no continuation exists, the turn ends.
+11. An invalid card placement is rejected in every combination of the two settings.
+12. With skipping enabled and calling disabled, a player can skip a compulsory move without a call or penalty.
+13. With skipping and calling enabled, a valid call restores the position before the lower-priority action, performs the compulsory move and ends the turn.
+14. With skipping disabled, the engine rejects a skipped compulsory move regardless of the calling setting.
 
 ## Sources and variant choices
 
