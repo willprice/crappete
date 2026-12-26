@@ -1,6 +1,6 @@
 # Game options
 
-This document defines the configurable settings for Crapette. See [RULES.md](RULES.md) for the rules these settings affect.
+This document defines the configurable settings for Mum's variant of Crapette. See [RULES.md](RULES.md) for the rules these settings affect.
 
 ## Settings
 
@@ -10,7 +10,7 @@ This document defines the configurable settings for Crapette. See [RULES.md](RUL
 | Allow skipping compulsory moves | Boolean | Off | When enabled, players may take a lower-priority legal action while a compulsory move is available. |
 | Allow calling Crapette | Boolean | Off (proposed) | When enabled, a player may challenge an opponent's skipped compulsory move under the calling rules. |
 
-These settings apply equally to the human and computer. Recycle counts are tracked separately for each player and reset for each new game. Saving and restoring a game preserves the settings and counts.
+See [VARIANTS.md](VARIANTS.md) for variant-specific defaults. These settings apply equally to the human and computer. Recycle counts are tracked separately for each player and reset for each new game. Saving and restoring a game preserves the settings and counts.
 
 ## Interactions
 
