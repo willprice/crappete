@@ -100,7 +100,7 @@ async function main() {
     await evaluate("localStorage.setItem('crapette.game.v1',"+JSON.stringify(JSON.stringify(fixture))+")");
     await call('Page.reload');
     for(let i=0;i<100;i++) {
-      if(await evaluate("!!document.querySelector('#player-board [data-zone=waste] img') && document.querySelector('#player-board [data-zone=waste] img').getAttribute('src').endsWith('/C5.svg')")) break;
+      if(await evaluate("!!document.querySelector('#player-board [data-zone=waste] [data-card=C5]')")) break;
       await sleep(100);
     }
     const rects=await evaluate("['#player-board [data-zone=waste]','#foundations [data-index]'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})");

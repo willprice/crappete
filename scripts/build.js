@@ -18,10 +18,11 @@ const body = [...modules].map(([id,source]) => JSON.stringify(id)+':function(mod
 const bundle = '(function(){const modules={'+body+'};const cache={};function require(id){if(!cache[id]){const m={exports:{}};cache[id]=m;modules[id](m,m.exports,require)}return cache[id].exports}require('+JSON.stringify(entry)+')})();\n';
 fs.writeFileSync(path.join(root,'app/src/main/assets/bundle.js'),bundle);
 
-// Keep the offline card artwork in sync with the approved mockup.
+// Embed the selected SVGs so frequent table renders never interrupt image loads.
 const artSource=path.join(root,'mockups/english-pattern');
-const artDest=path.join(root,'app/src/main/assets/english-pattern');
-fs.mkdirSync(artDest,{recursive:true});
-for(const name of fs.readdirSync(artSource).filter(n=>n.endsWith('.svg'))) {
-  fs.copyFileSync(path.join(artSource,name),path.join(artDest,name));
-}
+const art=Object.fromEntries(fs.readdirSync(artSource).filter(n=>n.endsWith('.svg')).map(name=>{
+  const svg=fs.readFileSync(path.join(artSource,name),'utf8').replace(/<\?xml[^?]*\?>/,'').trim();
+  return [path.basename(name,'.svg'),svg];
+}));
+fs.writeFileSync(path.join(root,'app/src/main/assets/card-images.js'),
+  'window.CrapetteCardImages='+JSON.stringify(art)+';\n');
