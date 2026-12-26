@@ -39,7 +39,7 @@ function canLoad(code,other) {
 }
 function sourceCode() {
   if(!selected) return null;
-  return selected==='reserve' ? state.player.reserve : state.houses[Number(selected.slice(1))].at(-1);
+  return selected==='reserve' ? state.player.reserve : selected==='waste' ? state.player.waste : state.houses[Number(selected.slice(1))].at(-1);
 }
 function personal(id,seat,human) {
   const code=seat.reserve;
@@ -47,7 +47,9 @@ function personal(id,seat,human) {
   const reserve=human && code ? face(code,'selectable '+(selected==='reserve'?'selected':''),'select:reserve') :
     face(code,canTarget?'target':'',canTarget?'load:reserve':'');
   const wasteTarget=selected && !human && canLoad(sourceCode(),seat.waste);
-  const waste=face(seat.waste,wasteTarget?'target':'',wasteTarget?'load:waste':'');
+  const waste=human && seat.waste ?
+    face(seat.waste,'selectable '+(selected==='waste'?'selected':''),'select:waste') :
+    face(seat.waste,wasteTarget?'target':'',wasteTarget?'load:waste':'');
   $(id).innerHTML=[
     ['Stock',back()],['Waste',waste],['Reserve',reserve]
   ].map(([label,content])=>'<div class="personal-slot">'+content+'<span class="card-label">'+label+'</span></div>').join('');
@@ -75,7 +77,7 @@ function render() {
     const r=({1:'A',11:'J',12:'Q',13:'K'}[n] || n);
     return face(s+r,target?'target':'',target?'foundation:'+i:'');
   }).join('');
-  $('hint').textContent=selected ? 'Choose a highlighted destination to move '+sourceCode()+' in this preview.' : 'Drag an exposed card or your reserve to a valid destination, or select it to move by clicking.';
+  $('hint').textContent=selected ? 'Choose a highlighted destination to move '+sourceCode()+' in this preview.' : 'Drag an exposed card, your reserve or your waste to a valid destination, or select it to move by clicking.';
   $('clear').hidden=!selected;
 }
 function moveTo(action,arg) {
@@ -104,6 +106,7 @@ document.addEventListener('click',e=>{
 });
 function take() {
   if(selected==='reserve') {const c=state.player.reserve;state.player.reserve=null;return c;}
+  if(selected==='waste') {const c=state.player.waste;state.player.waste=null;return c;}
   return state.houses[Number(selected.slice(1))].pop();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
@@ -123,7 +126,7 @@ document.body.dataset.deck=deck;
 // Pointer events support mouse, pen and touch. Keep the table in place while dragging.
 let drag=null, suppressClickUntil=0;
 function dragTargets(source) {
-  const code=source==='reserve'?state.player.reserve:state.houses[Number(source.slice(1))].at(-1);
+  const code=source==='reserve'?state.player.reserve:source==='waste'?state.player.waste:state.houses[Number(source.slice(1))].at(-1);
   const targets=[];
   function add(el,action,arg) {
     if(el) targets.push({el,action,arg,rect:el.getBoundingClientRect()});
@@ -153,7 +156,7 @@ document.addEventListener('pointerdown',e=>{
   const el=e.target.closest('button[data-action]');
   if(!el || el.classList.contains('empty')) return;
   const [action,arg]=el.dataset.action.split(':');
-  const source=action==='select' && arg==='reserve'?'reserve':action==='house'?'h'+arg:null;
+  const source=action==='select' && ['reserve','waste'].includes(arg)?arg:action==='house'?'h'+arg:null;
   if(!source) return;
   drag={id:e.pointerId,el,source,x:e.clientX,y:e.clientY,rect:el.getBoundingClientRect(),ghost:null};
 });

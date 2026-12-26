@@ -6,13 +6,14 @@ Each variant has its own option values. The selected variant supplies the initia
 
 | Option | Type | Pagat | Mum's variant | Effect |
 | --- | --- | --- | --- | --- |
+| Play directly from own waste | Boolean | Off | On | Allows the exposed top waste card to move to a legal tableau, foundation or opponent reserve or waste. |
 | Maximum waste recycles | Nonnegative integer or unlimited | Unlimited | 1 | Limits how many times each player can turn their waste into a new stock per game. Zero disables recycling. |
 | Allow skipping compulsory moves | Boolean | On | Off | Allows a lower-priority legal action while a compulsory move is available. |
 | Allow calling Crapette | Boolean | On | Off (proposed) | Allows a player to challenge an opponent's skipped compulsory move under the calling rules. |
 
 Pagat's published rules specify no fixed recycle cap. The digital defaults allow a missed priority to be challenged, reflecting the traditional “Stop!” procedure. Confirm this digital interpretation during review.
 
-Illegal card placements are always rejected. No option changes suit, rank, source or destination restrictions.
+Illegal card placements are always rejected. The direct-waste setting changes source availability. Suit, rank and destination rules still apply.
 
 ## Interactions
 

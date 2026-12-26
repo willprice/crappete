@@ -69,3 +69,37 @@ test('a card played by the other player can complete its owner’s game', () => 
   assert.ok(move);
   assert.equal(apply(s,1,move).winner,0);
 });
+
+test('Mum’s variant allows the top waste card to play to each legal destination', () => {
+  for (const player of [0,1]) {
+    const s=deal(seededRandom(11),'mum');
+    const own=s.players[player], opponent=s.players[1-player];
+    own.waste=[12,4]; // five of clubs on top
+    s.tableau[0]=[70]; // six of hearts
+    s.foundations[0]=[0,1,2,3];
+    opponent.reserve=[57]; // six of clubs
+    opponent.waste=[55]; // four of clubs
+    for (const target of [{zone:'tableau',index:0},{zone:'foundation',index:0},
+      {zone:'opponentReserve'},{zone:'opponentWaste'}]) {
+      const move={type:'move',source:{zone:'waste'},target};
+      assert.ok(legalMoves(s,player).some(m=>JSON.stringify(m)===JSON.stringify(move)),target.zone);
+      const next=apply(s,player,move);
+      assert.deepEqual(next.players[player].waste,[12]);
+      const pile=target.zone==='tableau'?next.tableau[0]:target.zone==='foundation'?next.foundations[0]:
+        next.players[1-player][target.zone==='opponentReserve'?'reserve':'waste'];
+      assert.equal(pile.at(-1),4);
+      assert.deepEqual(own.waste,[12,4]);
+    }
+  }
+});
+test('Pagat forbids direct waste play and loading still requires adjacent ranks in suit', () => {
+  const s=deal(seededRandom(12),'pagat');
+  s.players[0].waste=[4]; s.players[1].reserve=[5]; s.players[1].waste=[18];
+  s.tableau[0]=[18]; s.foundations[0]=[0,1,2,3];
+  assert.ok(!legalMoves(s,0).some(m=>m.source?.zone==='waste'));
+  s.variant='mum';
+  const moves=legalMoves(s,0).filter(m=>m.source?.zone==='waste');
+  assert.ok(moves.some(m=>m.target.zone==='opponentReserve'));
+  assert.ok(!moves.some(m=>m.target.zone==='opponentWaste'));
+  assert.equal(apply(s,0,{type:'move',source:{zone:'waste'},target:{zone:'opponentWaste'}}),null);
+});

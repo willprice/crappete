@@ -18,7 +18,7 @@ jobs:
       - name: Check generated bundle
         run: |
           node scripts/build.js
-          git diff --exit-code -- app/src/main/assets/bundle.js
+          git diff --exit-code -- app/src/main/assets/bundle.js app/src/main/assets/english-pattern
       - name: Unit and application tests
         run: node --test test/*.test.js
       - name: Browser smoke test

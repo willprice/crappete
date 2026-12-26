@@ -2,6 +2,9 @@
 
 ## 2026-12-26
 
+- Aligned the Android table with the approved mockup, including horizontal tableau fans, centered personal piles, English-pattern card faces, original court art and drag-and-snap controls.
+- Added direct top-waste play in Mum’s variant, including loading onto the opponent’s reserve or waste. Pagat retains its restriction.
+
 - Created the Android WebView shell, independent JavaScript game domain, application ports, browser and computer adapters, and test adapters.
 - Added a responsive card table, rules dialog, new-game flow and local game persistence.
 - Added unit, application, browser and Android WebView smoke tests and GitHub Actions CI.

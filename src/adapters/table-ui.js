@@ -1,5 +1,7 @@
 'use strict';
 const {rank,suit,red,top} = require('../domain/game');
+const CardArt = require('../../mockups/cards');
+const {nearestTarget} = require('../../mockups/drag');
 const {createGameService} = require('../application/game-service');
 const {createBrowserIO} = require('./browser-io');
 const {createComputer} = require('./computer');
@@ -9,30 +11,38 @@ const computer = createComputer();
 const $ = id => document.getElementById(id);
 const suits = ['♣','♥','♦','♠'];
 const ranks = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-let selected = null, timer = null, thinking = false, computerBlocked = false;
+const suitNames=['clubs','hearts','diamonds','spades'];
+let selected = null, timer = null, thinking = false, computerBlocked = false, drag=null, suppressClickUntil=0;
 const matches = (a,b) => a && b && a.zone === b.zone && a.index === b.index;
 function card(id, extra = '') {
   if (id == null) return '<span class="card empty '+extra+'">·</span>';
-  const s = suits[suit(id)], r = ranks[rank(id)];
-  return '<span class="card '+(red(id)?'red ':'')+extra+'"><span class="corner">'+r+'<small>'+s+'</small></span><span class="pip">'+s+'</span></span>';
+  const r=ranks[rank(id)], s=['C','H','D','S'][suit(id)];
+  return CardArt.pattern(s+r,extra);
 }
 function zoneButton(inner,label,action,zone,index,extra='') {
   return '<div class="zone"><button class="zone-button '+extra+'" data-action="'+action+'" data-zone="'+zone+'" '+(index == null?'':'data-index="'+index+'"')+' aria-label="'+label+'">'+inner+'</button><span class="label">'+label+'</span></div>';
 }
 function renderSeat(p, human) {
-  const stock = p.stock.length ? '<span class="card back"></span>' : '<span class="card empty">↻</span>';
+  const targetClass = zone => selected && game.legal(0).some(m=>m.type==='move' && matches(m.source,selected) && m.target.zone===zone) ? 'legal' : '';
+  const stock = p.stock.length ? '<span class="card back"><span class="back-medallion">♠</span></span>' : '<span class="card empty">↻</span>';
   return '<div class="zones">'+
-    zoneButton(card(top(p.reserve)), 'Reserve '+p.reserve.length, human?'source':'none','reserve',null,matches(selected,{zone:'reserve'}) && human?'selected':'')+
     zoneButton(stock,'Stock '+p.stock.length,human?'stock':'none','stock')+
-    zoneButton(card(top(p.waste)),'Waste',human?'source':'none','waste',null,matches(selected,{zone:'waste'}) && human?'selected':'')+'</div>';
+    zoneButton(card(top(p.waste)),'Waste',human?'source':'load',human?'waste':'opponentWaste',null,human?(matches(selected,{zone:'waste'})?'selected':''):targetClass('opponentWaste'))+
+    zoneButton(card(top(p.reserve)),'Reserve '+p.reserve.length,human?'source':'load',human?'reserve':'opponentReserve',null,human?(matches(selected,{zone:'reserve'})?'selected':''):targetClass('opponentReserve'))+'</div>';
 }
 function renderTable(pile,index) {
   const ref = {zone:'tableau',index};
   const legal = selected && game.legal(0).some(m=>m.type==='move' && matches(m.source,selected) && matches(m.target,ref));
-  return zoneButton(card(top(pile)), 'Table '+(index+1)+' · '+pile.length,'table','tableau',index,
-    matches(selected,ref)?'selected':legal?'legal':'');
+  const cards=pile.length ? pile.map((id,i)=>{
+    const topCard=i===pile.length-1;
+    const art=card(id,topCard?'':'covered');
+    return '<div class="fan-card" style="--i:'+i+';z-index:'+(i+1)+'">'+
+      (topCard?'<button class="zone-button '+(matches(selected,ref)?'selected':legal?'legal':'')+'" data-action="table" data-zone="tableau" data-index="'+index+'" aria-label="Table '+(index+1)+', '+ranks[rank(id)]+' of '+suitNames[suit(id)]+'">'+art+'</button>':art)+'</div>';
+  }).join('') : '<div class="fan-card"><button class="zone-button '+(legal?'legal':'')+'" data-action="table" data-zone="tableau" data-index="'+index+'" aria-label="Empty table '+(index+1)+'">'+card(null)+'</button></div>';
+  return '<div class="fan" style="--gaps:'+Math.max(1,pile.length-1)+';--count:'+pile.length+'">'+cards+'</div>';
 }
 function render() {
+  clearDrag();
   const state = game.snapshot();
   $('opponent-board').innerHTML = renderSeat(state.players[1],false);
   $('player-board').innerHTML = renderSeat(state.players[0],true);
@@ -75,13 +85,14 @@ function submit(cmd) {
   return false;
 }
 document.addEventListener('click', e => {
+  if(Date.now()<suppressClickUntil) {e.preventDefault();return;}
   const b = e.target.closest('[data-action]');
   if (!b || game.snapshot().winner !== null) return;
   const action = b.dataset.action, index = b.dataset.index == null ? undefined : Number(b.dataset.index);
   if (action === 'none') return;
   if (action === 'stock') { selected = null; if (!submit({type:'draw'})) submit({type:'recycle'}); render(); return; }
   const ref = {zone:b.dataset.zone, ...(index === undefined ? {} : {index})};
-  if (action === 'foundation' || action === 'table') {
+  if (action === 'foundation' || action === 'table' || action === 'load') {
     if (action === 'foundation') { ref.zone = 'foundation'; ref.index = index; }
     const move = selected && game.legal(0).find(m=>m.type==='move' && matches(m.source,selected) && matches(m.target,ref));
     if (move && submit(move)) return;
@@ -95,7 +106,7 @@ document.addEventListener('click', e => {
 });
 const dialog = $('dialog');
 function showRules() {
-  $('dialog-content').innerHTML = '<h2>How to play</h2><p>Race the computer to clear your cards. Both players can use all eight shared tables and foundations.</p><ol><li>Tap a reserve, waste or shared table card, then a highlighted destination.</li><li>Foundations build up in the same suit from ace to king. Each suit has two foundations.</li><li>Shared tables build down in alternating colors. Move one exposed card at a time.</li><li>Fill an empty table from your reserve first, then your waste if your reserve is empty.</li><li>Tap the stock to turn a card onto the waste. When the stock is empty, tap it to recycle the waste.</li></ol><p>Play continuously. The first player to clear all their cards wins.</p>';
+  $('dialog-content').innerHTML = '<h2>How to play</h2><p>Race the computer to clear your cards. Both players can use all eight shared tables and foundations.</p><ol><li>Tap a reserve, waste or shared table card, then a highlighted destination.</li><li>Foundations build up in the same suit from ace to king. Each suit has two foundations.</li><li>Shared tables build down in alternating colors. Move one exposed card at a time. In Mum’s variant, you can play the top of your waste to a table, foundation, or the opponent’s reserve or waste. Loading requires the same suit and a rank one higher or lower.</li><li>Fill an empty table from your reserve first if it has cards.</li><li>Tap the stock to turn a card onto the waste. When the stock is empty, tap it to recycle the waste.</li></ol><p>Play continuously. The first player to clear all their cards wins.</p>';
   dialog.showModal();
 }
 $('help').onclick = $('rules').onclick = showRules;
@@ -108,3 +119,65 @@ $('new-game').onclick = () => {
 window.handleBack = () => { if (dialog.open) { dialog.close(); return true; } if (selected) { selected = null; render(); return true; } return false; };
 render();
 schedule();
+
+// Dragging and tapping use the same legal moves from the game service.
+function buttonRef(button) {
+  if(button.dataset.action==='foundation') return {zone:'foundation',index:Number(button.dataset.index)};
+  return {zone:button.dataset.zone,...(button.dataset.index===undefined?{}:{index:Number(button.dataset.index)})};
+}
+function clearDrag() {
+  if(!drag) return;
+  drag.targets?.forEach(t=>t.el.classList.remove('drop-available','drop-hover'));
+  drag.el.classList.remove('drag-source');
+  drag.ghost?.remove();
+  document.body.classList.remove('is-dragging');
+  drag=null;
+}
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-action]');
+  if(drag || e.button!==0 || !el || !['source','table'].includes(el.dataset.action)) return;
+  const source=buttonRef(el), state=game.snapshot();
+  const pile=source.zone==='tableau'?state.tableau[source.index]:state.players[0][source.zone];
+  if(!pile?.length) return;
+  drag={id:e.pointerId,el,source,x:e.clientX,y:e.clientY,rect:el.getBoundingClientRect()};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag || drag.id!==e.pointerId) return;
+  if(!drag.ghost && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return;
+  if(!drag.ghost) {
+    const moves=game.legal(0).filter(m=>m.type==='move' && matches(m.source,drag.source));
+    drag.targets=[];
+    document.querySelectorAll('[data-action="foundation"], [data-action="table"], [data-action="load"]').forEach(el=>{
+      const move=moves.find(m=>matches(m.target,buttonRef(el)));
+      if(move) {drag.targets.push({el,move,rect:el.getBoundingClientRect()});el.classList.add('drop-available');}
+    });
+    const ghost=drag.el.cloneNode(true);
+    ghost.removeAttribute('data-action');ghost.className='drag-ghost';
+    ghost.setAttribute('aria-hidden','true');ghost.tabIndex=-1;
+    Object.assign(ghost.style,{width:drag.rect.width+'px',height:drag.rect.height+'px'});
+    document.body.appendChild(ghost);drag.ghost=ghost;
+    drag.el.classList.add('drag-source');document.body.classList.add('is-dragging');
+    document.documentElement.setPointerCapture(e.pointerId);
+  }
+  e.preventDefault();
+  drag.ghost.style.left=(e.clientX-drag.x+drag.rect.left)+'px';
+  drag.ghost.style.top=(e.clientY-drag.y+drag.rect.top)+'px';
+  const hit=nearestTarget(e.clientX,e.clientY,drag.targets);
+  drag.targets.forEach(t=>t.el.classList.toggle('drop-hover',t===hit));
+},{passive:false});
+document.addEventListener('pointerup',e=>{
+  if(!drag || drag.id!==e.pointerId) return;
+  if(!drag.ghost) {clearDrag();return;}
+  const hit=nearestTarget(e.clientX,e.clientY,drag.targets);
+  const ghost=drag.ghost, from=ghost.getBoundingClientRect(), to=hit?hit.rect:drag.rect;
+  suppressClickUntil=Date.now()+350;drag.ghost=null;clearDrag();
+  if(hit) submit(hit.move);
+  const animation=ghost.animate([
+    {transform:'translate(0,0)'},
+    {transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px)'}
+  ],{duration:150,easing:'ease-out'});
+  animation.finished.then(()=>ghost.remove(),()=>ghost.remove());
+});
+document.addEventListener('pointercancel',clearDrag);
+document.addEventListener('lostpointercapture',e=>{if(e.target===document.documentElement) clearDrag();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape') clearDrag();});

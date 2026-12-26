@@ -54,3 +54,5 @@ window.CardArt = (() => {
   }
   return {face,pattern};
 })();
+
+if(typeof module==='object' && module.exports) module.exports=window.CardArt;

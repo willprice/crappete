@@ -16,6 +16,7 @@ Pagat is the traditional Russian Bank ruleset described by [Pagat](https://www.p
 
 Mum's variant starts with the Pagat rules and uses its own defaults in [OPTIONS.md](OPTIONS.md#settings).
 
+- The active player may play the exposed top card of their own waste onto the shared tableau, a foundation, or the opponent’s reserve or waste, following the usual destination rules. Reveal the next waste card immediately.
 - Each player may recycle their waste once per game by default.
 - Skipping compulsory moves is disabled by default and can be enabled.
 - Calling Crapette is independently configurable and defaults to off in the current draft.

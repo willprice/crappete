@@ -68,7 +68,7 @@ During a turn, the active player may use:
 
 When a reserve card is played, reveal the next reserve card immediately. An empty reserve stays empty.
 
-In this baseline, a player's own waste is not a direct source of moves. The opponent may load onto that waste. The waste becomes a stock only when recycling. Some variants allow playing from one's own waste directly.
+In this baseline, a player's own waste is not a direct source of moves. The opponent may load onto that waste. The waste becomes a stock only when recycling. Mum’s variant allows the exposed top card of one’s own waste as an available card. It may be played to a foundation, the shared tableau, or the opponent’s reserve or waste under section 7. The next waste card becomes available immediately. Pagat keeps the baseline restriction.
 
 ## 7. Legal destinations
 
@@ -86,7 +86,7 @@ Move only one exposed card at a time. Moving a sequence as a group is prohibited
 
 An available card may be placed on the exposed card of the opponent's reserve or waste if it has the same suit and is exactly one rank higher or lower. Ace and king do not wrap around.
 
-For example, a heart eight or ten may be placed on a heart nine. The newly placed card becomes the exposed card of that pile. The opponent cannot move a loaded card directly from their waste under this baseline.
+For example, a heart eight or ten may be placed on a heart nine. The newly placed card becomes the exposed card of that pile. Under Pagat the opponent cannot move a loaded card directly from their waste. Under Mum’s variant they may play it when it is the exposed top card of their waste.
 
 **Editable decision:** Define what happens when the opponent's reserve is empty. This draft allows loading only onto a nonempty exposed reserve or waste. An empty pile has no rank to match.
 
@@ -176,7 +176,7 @@ Traditional match scoring awards the winner 30 points plus one point per card re
 5. A discarded last stock card ends the turn. Recycling waits until the next time that player needs to reveal a stock card.
 6. A blocked player discards a revealed stock card and hands over the turn. The computer never loops through stock recycling without a turn handoff.
 7. Clearing the reserve alone does not win while stock or waste cards remain.
-8. An older save using direct waste play or continuous play requires a rules migration or a fresh game before using this ruleset.
+8. A Pagat game rejects direct waste play. In Mum’s variant, playing the top waste card to a legal tableau, foundation or opponent personal pile exposes the next waste card.
 9. With Mum’s variant’s default limit, a player can recycle once. A second attempt is rejected and leaves the waste unchanged.
 10. A player who has exhausted their recycles can still play available reserve and tableau cards. If no continuation exists, the turn ends.
 11. An invalid card placement is rejected in every combination of the two settings.

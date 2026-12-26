@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {spawn} = require('node:child_process');
 const {pathToFileURL} = require('node:url');
-const {legalMoves} = require('../src/domain/game');
+const {deal,legalMoves} = require('../src/domain/game');
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 async function main() {
   const bin = process.env.CHROME_BIN || 'google-chrome';
@@ -76,7 +76,9 @@ async function main() {
       : '#player-board [data-zone='+move.source.zone+']';
     const target = move.target.zone === 'foundation'
       ? '#foundations [data-index="'+move.target.index+'"]'
-      : '[data-zone=tableau][data-index="'+move.target.index+'"]';
+      : move.target.zone === 'opponentReserve' || move.target.zone === 'opponentWaste'
+        ? '#opponent-board [data-zone="'+move.target.zone+'"]'
+        : '[data-zone=tableau][data-index="'+move.target.index+'"]';
     await evaluate("document.querySelector("+JSON.stringify(source)+").click()");
     await evaluate("document.querySelector("+JSON.stringify(target)+").click()");
     const played = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
@@ -89,6 +91,25 @@ async function main() {
     assert.deepEqual((await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))")).players[0],played.players[0]);
     await evaluate("document.querySelector('#new-game').click(); document.querySelector('#confirm-deal').click()");
     assert.equal((await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))")).players[0].waste.length,0);
+    // Exercise a real pointer drag from the waste to a foundation.
+    await call('Emulation.setDeviceMetricsOverride',{width:1200,height:1000,deviceScaleFactor:1,mobile:false});
+    const fixture=deal(()=>0.5);
+    fixture.players=[{reserve:[12],stock:[],waste:[4]},{reserve:[],stock:[],waste:[]}];
+    fixture.tableau=[[17],[],[],[],[],[],[],[]];
+    fixture.foundations=[[0,1,2,3],[],[],[],[],[],[],[]];
+    await evaluate("localStorage.setItem('crapette.game.v1',"+JSON.stringify(JSON.stringify(fixture))+")");
+    await call('Page.reload');
+    for(let i=0;i<100;i++) {
+      if(await evaluate("!!document.querySelector('#player-board [data-zone=waste] img') && document.querySelector('#player-board [data-zone=waste] img').getAttribute('src').endsWith('/C5.svg')")) break;
+      await sleep(100);
+    }
+    const rects=await evaluate("['#player-board [data-zone=waste]','#foundations [data-index]'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})");
+    await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...rects[0]});
+    await call('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,...rects[1]});
+    await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...rects[1]});
+    const dragged=await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
+    assert.deepEqual(dragged.players[0].waste,[]);
+    assert.equal(dragged.foundations[0].at(-1),4);
     assert.deepEqual(errors,[]);
     console.log('Browser smoke passed');
   } finally {
