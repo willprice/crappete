@@ -4,6 +4,10 @@ An offline, single-player Android card game inspired by Russian Bank, with a com
 
 See the canonical [Game specifications](specs/README.md), [Architecture](ARCH.md) and [Development log](CHANGELOG.md). The draft rules await review before engine changes.
 
+## Design preview
+
+Open the standalone [desktop and tablet table mockup](mockups/table.html) for an interactive layout study.
+
 ## Build
 
 Requirements are JDK 21, Android SDK platform 36.1 and Node.js 22+. The repository includes the Gradle wrapper.
