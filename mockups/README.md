@@ -2,7 +2,7 @@
 
 Open [table.html](table.html) in a browser to review the desktop and landscape tablet layouts. The preview has eight shared tableau piles split around a two-column, four-row foundation grid, with the opponent's personal piles above and yours below.
 
-Every tableau card is visible in its fan. Select an exposed card or your reserve to highlight destinations, then select a destination to preview a move. The size switch changes the preview width and Reset layout restores the sample cards.
+Each tableau row aligns with a foundation row. Cards spread horizontally outward from the center, to the left on the left side and to the right on the right side. Every tableau card is visible in its fan. Select an exposed card or your reserve to highlight destinations, then select a destination to preview a move. The size switch changes the preview width and Reset layout restores the sample cards.
 
 See the [desktop screenshot](desktop.png) and [tablet screenshot](tablet.png).
 

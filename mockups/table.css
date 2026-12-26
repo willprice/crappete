@@ -15,3 +15,20 @@ main{padding:24px 4.2% 28px}.intro{display:flex;align-items:end;justify-content:
 
 .fan>.card.empty{top:0;left:0}
 .card.covered .pip,.card.covered .court{display:none}
+/* Each tableau house shares a row with a pair of foundations. */
+.playfield{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.foundation-area{padding:0 10px}
+.foundation-grid .card{width:var(--card-width)}
+.foundation-grid,.houses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.houses{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,auto)}
+.house{display:block;position:relative;width:100%;height:calc(var(--card-width) / .70);container-type:inline-size}
+.fan{--step-x:min(32px,calc((100cqw - var(--card-width)) / var(--gaps)));position:relative;width:100%;height:100%}
+.fan .card{top:0;left:calc(var(--i,0) * var(--step-x));width:var(--card-width)}
+#left .fan .card{left:auto;right:calc(var(--i,0) * var(--step-x))}
+#left .card.covered .index{left:auto;right:5px;flex-direction:row-reverse}
+.house-name{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fan>.card.empty{left:0;right:auto}
+#left .fan>.card.empty{left:auto;right:0}
+.stage[data-size=tablet] .foundation-area{padding:0 6px}
+@media(max-width:760px){.playfield{gap:7px}.foundation-area,.stage[data-size=tablet] .foundation-area{padding:0 4px}.foundation-grid,.houses{gap:5px}}
+#left .card.covered .index{flex-direction:row}

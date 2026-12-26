@@ -88,9 +88,9 @@ function renderHouse(index) {
     const target=top && selected && selected!==key && canHouse(code,index);
     const classes=top ? (target?'target':selected===key?'selected':'selectable') : 'covered';
     const markup=face(c,classes,top?'house:'+index:'');
-    return markup.replace('class="card ','style="top:calc(var(--step) * '+i+');z-index:'+(i+1)+'" class="card ');
+    return markup.replace('class="card ','style="--i:'+i+';z-index:'+(i+1)+'" class="card ');
   }).join('');
-  return '<div class="house"><div class="fan" style="--count:'+Math.max(1,pile.length)+'">'+fan+'</div><span class="house-name">H'+(index+1)+' · '+pile.length+' cards</span></div>';
+  return '<div class="house"><div class="fan" style="--count:'+Math.max(1,pile.length)+';--gaps:'+Math.max(1,pile.length-1)+'">'+fan+'</div><span class="house-name">H'+(index+1)+' · '+pile.length+' cards</span></div>';
 }
 function render() {
   personal('opponent',state.opponent,false);
