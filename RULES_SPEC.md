@@ -3,11 +3,32 @@
 **Status:** Draft for editing  
 **Baseline:** Traditional two-player Russian Bank as described by Pagat, with choices called out where published rules vary. This is a proposed rules contract for the game. The current implementation has not yet been brought into agreement with this draft.
 
-## 1. Objective
+## 1. Vocabulary
+
+| Term | Meaning |
+| --- | --- |
+| Deck | A pack of 52 cards containing four suits and thirteen ranks. Each player starts with one deck. |
+| Suit | Clubs ♣, diamonds ♦, hearts ♥ or spades ♠. Clubs and spades are black. Diamonds and hearts are red. |
+| Rank | A card’s value. In ascending order, the ranks are ace, 2 through 10, jack, queen and king. |
+| Pile | A group of cards stacked in a particular place. |
+| Exposed card | The uncovered card at the top or outer end of a pile. Only this card can be moved from that pile. |
+| Reserve (crapette) | Each player’s personal pile of 13 cards at the start. Its top card is face up. |
+| Stock (hand or talon) | Each player’s face-down pile of 35 cards at the start. Cards are revealed one at a time. |
+| Waste (écart) | Each player’s personal face-up discard pile. It starts empty and can receive cards from the opponent. |
+| Tableau | The eight shared piles used to build descending sequences. Each individual pile is called a house. |
+| Foundation | One of eight shared piles built upward from ace to king in a single suit. There are two per suit. |
+| Available card | An exposed card the active player may use as a source under the rules in section 6, including a revealed stock card. |
+| Load | Place an available card on the opponent’s reserve or waste when the suit and rank match the loading rule. |
+| Turn | The period in which one player may make a series of moves before play passes to the other player. |
+| Compulsory move | A move the active player must make before taking a lower-priority action. |
+| Recycle | Turn the waste over without shuffling to form a new stock when the stock is empty. |
+| Stalemate | A position in which neither player can make further progress under the rules. |
+
+## 2. Objective
 
 Be the first player to empty your reserve, stock and waste. Cards in the shared tableau and foundations do not count toward this objective. A card may be played into either player's piles where the rules allow it, regardless of its original deck.
 
-## 2. Cards and setup
+## 3. Cards and setup
 
 - Use two standard 52-card decks without jokers. Distinct backs help identify the decks after play.
 - Each player shuffles a deck. For physical play, the opponent cuts or shuffles it.
@@ -17,13 +38,13 @@ Be the first player to empty your reserve, stock and waste. Cards in the shared 
 - Each player has an initially empty waste (écart).
 - Place eight empty foundation spaces between the two groups of houses. There are two foundations per suit. The app displays them in four suit rows and two columns.
 
-## 3. Who starts
+## 4. Who starts
 
 The player with the lower-ranked exposed reserve card starts. Ace is low and king is high. If the ranks tie, compare the corresponding dealt house cards in order from the reserve outward until a rank differs.
 
 **Editable decision:** If all five compared ranks tie, choose a starter at random. Some published versions instead use the higher reserve card to start.
 
-## 4. Turn structure
+## 5. Turn structure
 
 Players alternate turns. A turn may contain several moves. Only the active player moves cards. A player can continue making legal moves until they choose to turn a stock card or must end the turn.
 
@@ -35,7 +56,7 @@ Players alternate turns. A turn may contain several moves. Only the active playe
 
 A player may make voluntary moves before turning a stock card. They must turn a stock card when no legal continuation remains and the stock is available. A player may not discard a card that must be played to a foundation.
 
-## 5. Available cards
+## 6. Available cards
 
 During a turn, the active player may use:
 
@@ -47,7 +68,7 @@ When a reserve card is played, reveal the next reserve card immediately. An empt
 
 In this baseline, a player's own waste is not a direct source of moves. The opponent may load onto that waste. The waste becomes a stock only when recycling. Some variants allow playing from one's own waste directly.
 
-## 6. Legal destinations
+## 7. Legal destinations
 
 ### Foundations
 
@@ -55,7 +76,7 @@ An empty foundation accepts an ace. Build upward in the same suit, one rank at a
 
 ### Shared tableau
 
-Build downward by one rank, alternating red and black. For example, a red seven may be placed on a black eight. An empty house accepts any available card, subject to the reserve priority in section 7.
+Build downward by one rank, alternating red and black. For example, a red seven may be placed on a black eight. An empty house accepts any available card, subject to the reserve priority in section 8.
 
 Move only one exposed card at a time. Moving a sequence as a group is prohibited. A sequence can be rearranged through individual legal moves using available spaces.
 
@@ -75,7 +96,7 @@ For example, a heart eight or ten may be placed on a heart nine. The newly place
 - Do not take cards directly from the opponent's reserve, stock or waste.
 - Do not remove cards from foundations.
 
-## 7. Compulsory moves and priority
+## 8. Compulsory moves and priority
 
 Apply these rules before permitting a lower-priority action.
 
@@ -87,19 +108,19 @@ Moving cards to the opponent's piles and rearranging tableau cards are voluntary
 
 **Editable decision:** Some French rule sets sanction only missed foundation moves. Pagat also treats revealing stock with a reserve and empty house as an error. Decide whether to enforce the full baseline or the narrower penalty rule.
 
-## 8. Stock and waste recycling
+## 9. Stock and waste recycling
 
 When the stock is empty and the player needs to turn another card, turn the waste over without shuffling to form a new face-down stock. Then reveal its top card.
 
 Do not recycle immediately when the last stock card is discarded. The turn ends first, giving the opponent a chance to load onto the waste. If both stock and waste are empty, there is nothing to recycle.
 
-## 9. Errors and calling Crapette
+## 10. Errors and calling Crapette
 
 In physical play, the opponent may call “Crapette!” or “Stop!” after an illegal move or missed compulsory move. Undo an illegal placement and end the turn. For a missed compulsory move, undo the attempted move, perform the compulsory move and end the turn. The opponent then takes over.
 
 **Editable decision for the app:** Proposed default is to prevent illegal moves and enforce compulsory moves in the engine. Show a short explanation for a rejected action. No manual penalty or calling mechanic is required unless we choose to simulate mistakes.
 
-## 10. Ending and scoring
+## 11. Ending and scoring
 
 A player wins immediately when their reserve, stock and waste are all empty. Shared tableau and foundation cards do not prevent a win.
 
@@ -109,7 +130,7 @@ Traditional match scoring awards the winner 30 points plus one point per card re
 
 **Editable decisions:** Use a single-game win/loss initially or add match scoring. Decide how to record equal stalemate totals and any repeated-position limit.
 
-## 11. Single-player adaptation
+## 12. Single-player adaptation
 
 - A human plays against a computer using the same legal moves and priorities.
 - The computer continues during its turn, then stops when its turn ends. The human can act only during their turn.
@@ -119,7 +140,7 @@ Traditional match scoring awards the winner 30 points plus one point per card re
 
 **Editable decisions:** Choose whether to show a turn handoff animation, how quickly the computer plays, and whether to support undo. These are app choices.
 
-## 12. Acceptance examples
+## 13. Acceptance examples
 
 1. A reserve ace can be played to an empty foundation. Attempting a tableau move first is rejected.
 2. A visible tableau five of hearts can go on a six of clubs. A six of diamonds cannot go on a seven of hearts.
