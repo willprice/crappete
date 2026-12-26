@@ -1,16 +1,34 @@
 # Game options
 
-This document defines the configurable settings for Mum's variant of Crapette. See [RULES.md](RULES.md) for the rules these settings affect.
+Each variant has its own option values. The selected variant supplies the initial values for a new game. See [VARIANTS.md](VARIANTS.md) for the rules shared by the variants and [RULES.md](RULES.md) for move definitions.
 
-## Settings
+## Option definitions
 
-| Option | Type | Default | Effect |
-| --- | --- | --- | --- |
-| Maximum waste recycles | Nonnegative integer | 1 | Maximum number of times each player may turn their waste into a new stock per game. Zero disables recycling. |
-| Allow skipping compulsory moves | Boolean | Off | When enabled, players may take a lower-priority legal action while a compulsory move is available. |
-| Allow calling Crapette | Boolean | Off (proposed) | When enabled, a player may challenge an opponent's skipped compulsory move under the calling rules. |
+| Option | Type | Effect |
+| --- | --- | --- |
+| Maximum waste recycles | Nonnegative integer or unlimited | Limits the number of times each player can turn their waste into a new stock per game. Zero disables recycling. |
+| Allow skipping compulsory moves | Boolean | Allows a lower-priority legal action while a compulsory move is available. |
+| Allow calling Crapette | Boolean | Allows a player to challenge an opponent's skipped compulsory move under the calling rules. |
 
-See [VARIANTS.md](VARIANTS.md) for variant-specific defaults. These settings apply equally to the human and computer. Recycle counts are tracked separately for each player and reset for each new game. Saving and restoring a game preserves the settings and counts.
+Illegal card placements are always rejected. No option changes suit, rank, source or destination restrictions.
+
+## Pagat settings
+
+| Option | Default |
+| --- | --- |
+| Maximum waste recycles | Unlimited |
+| Allow skipping compulsory moves | On |
+| Allow calling Crapette | On |
+
+Pagat requires compulsory moves in traditional play. The digital settings allow a missed priority to be challenged, reflecting the physical “Stop!” procedure. Unlimited recycling reflects the absence of a fixed cap in the published rules.
+
+## Mum's variant settings
+
+| Option | Default |
+| --- | --- |
+| Maximum waste recycles | 1 |
+| Allow skipping compulsory moves | Off |
+| Allow calling Crapette | Off (proposed) |
 
 ## Interactions
 
@@ -21,14 +39,15 @@ See [VARIANTS.md](VARIANTS.md) for variant-specific defaults. These settings app
 | On | Off | Players may skip compulsory moves without a penalty. |
 | On | On | A skipped compulsory move can be challenged before the turn ends. See [RULES.md](RULES.md#10-illegal-moves-and-calling-crapette) for the proposed resolution. |
 
-Illegal card placements are always rejected in every configuration. Neither setting changes suit, rank, source or destination restrictions.
-
 ## Recycle limit
 
-A recycle is counted only when a nonempty waste becomes a new stock. Drawing and discarding do not count. After reaching the limit, a player can still use their other available cards and the opponent can still load onto the waste.
+A recycle is counted only when a nonempty waste becomes a new stock. Drawing and discarding do not count. After reaching a finite limit, a player can still use their other available cards and the opponent can still load onto the waste.
+
+Recycle counts are tracked separately for each player and reset for each new game. Saving and restoring a game preserves the variant, effective settings and counts.
 
 ## Open decisions
 
-- Confirm the default for calling Crapette and the penalty and timing described in the rules.
+- Confirm the digital Pagat settings and whether players may override them.
+- Confirm the default for calling Crapette in Mum's variant and the penalty and timing described in the rules.
 - Decide whether the computer calls Crapette automatically when calling is enabled.
 - Decide whether to expose match scoring, computer speed and undo as settings. Their defaults and allowed values remain unspecified.

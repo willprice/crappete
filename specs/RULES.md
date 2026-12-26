@@ -23,7 +23,7 @@ See [OPTIONS.md](OPTIONS.md) for configurable settings and defaults.
 | Load | Place an available card on the opponent’s reserve or waste when the suit and rank match the loading rule. |
 | Turn | The period in which one player may make a series of moves before play passes to the other player. |
 | Compulsory move | A move the active player must make before taking a lower-priority action when compulsory moves are enforced. |
-| Recycle | Turn the waste over without shuffling to form a new stock when the stock is empty. Each player has a limited number of recycles per game. |
+| Recycle | Turn the waste over without shuffling to form a new stock when the stock is empty. The selected variant determines how many recycles are allowed. |
 | Stalemate | A position in which neither player can make further progress under the rules. |
 
 ## 2. Objective
@@ -50,7 +50,7 @@ The player with the lower-ranked exposed reserve card starts. Ace is low and kin
 
 Players alternate turns. A turn may contain several moves. Only the active player moves cards. A player can continue making legal moves until they choose to turn a stock card or must end the turn.
 
-1. Resolve compulsory foundation moves and reserve priority before other moves.
+1. Resolve compulsory foundation moves and reserve priority before other moves when the selected options require it.
 2. Make any other legal moves desired using available cards.
 3. When no compulsory move remains, turn the top stock card face up if continuing. First fill empty tableau houses from the reserve if possible.
 4. The revealed stock card is immediately available. Play it legally and resolve any compulsory moves it opens. The player may then continue and turn another stock card.
@@ -110,7 +110,7 @@ Moving cards to the opponent's piles and rearranging tableau cards are voluntary
 
 ### Compulsory-move setting
 
-- **Allow skipping compulsory moves** defaults to **off**. The engine requires the priorities above before allowing a lower-priority action.
+- **Allow skipping compulsory moves** defaults to **off** in Mum’s variant. See [OPTIONS.md](OPTIONS.md) for each variant’s defaults. The engine requires the priorities above before allowing a lower-priority action.
 - When enabled, a player may choose a lower-priority legal action even when a compulsory move exists.
 - Card-placement rules remain enforced in both modes. Skipping does not allow an invalid suit, rank, source or destination.
 - This setting applies equally to the human and computer players.
@@ -123,8 +123,8 @@ Do not recycle immediately when the last stock card is discarded. The turn ends 
 
 ### Recycle limit
 
-- Each player may recycle their own waste at most **1 time per game** by default.
-- The limit is a game setting shared by both players. A value of 0 disables recycling.
+- The selected variant sets the maximum number of waste recycles per player per game. Mum’s variant defaults to **1** and Pagat defaults to unlimited.
+- The limit applies separately to each player. A value of 0 disables recycling.
 - Count a recycle when the waste is actually turned into a new stock. Revealing a stock card or discarding does not consume a recycle.
 - Once a player reaches the limit, their waste stays in place and cannot become a stock again. The opponent may still load onto it under the normal loading rules.
 - A player with no stock and no remaining recycles may continue making legal moves from available cards. If no continuation remains, their turn ends without a discard.
@@ -138,7 +138,7 @@ The engine always prevents illegal moves, including moving an unavailable card o
 
 ### Calling Crapette setting
 
-- **Allow calling Crapette** is an independent game setting. The proposed default is **off**.
+- **Allow calling Crapette** is an independent game setting. Its default depends on the variant as listed in [OPTIONS.md](OPTIONS.md).
 - When off, players cannot call Crapette or impose a penalty for a skipped compulsory move.
 - When on, and skipping compulsory moves is allowed, the opponent may call Crapette for a missed compulsory move before the turn ends.
 - A valid call undoes the lower-priority action, performs the compulsory move and ends the offending player’s turn. If several compulsory moves qualify, apply the priority order in section 8.
@@ -177,7 +177,7 @@ Traditional match scoring awards the winner 30 points plus one point per card re
 6. A blocked player discards a revealed stock card and hands over the turn. The computer never loops through stock recycling without a turn handoff.
 7. Clearing the reserve alone does not win while stock or waste cards remain.
 8. An older save using direct waste play or continuous play requires a rules migration or a fresh game before using this ruleset.
-9. With the default limit, a player can recycle once. A second attempt is rejected and leaves the waste unchanged.
+9. With Mum’s variant’s default limit, a player can recycle once. A second attempt is rejected and leaves the waste unchanged.
 10. A player who has exhausted their recycles can still play available reserve and tableau cards. If no continuation exists, the turn ends.
 11. An invalid card placement is rejected in every combination of the two settings.
 12. With skipping enabled and calling disabled, a player can skip a compulsory move without a call or penalty.

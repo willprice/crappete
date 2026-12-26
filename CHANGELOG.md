@@ -16,3 +16,4 @@
 - Documented separate settings for skipping compulsory moves and calling Crapette, with illegal placements always blocked.
 - Moved the rules into `specs/RULES.md` and added `specs/OPTIONS.md` for settings and defaults.
 - Added the Pagat and Mum’s variant specification and a specs directory index.
+- Documented separate option defaults for Pagat and Mum’s variant.
