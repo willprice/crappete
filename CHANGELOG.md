@@ -19,3 +19,4 @@
 - Documented separate option defaults for Pagat and Mum’s variant.
 - Consolidated variant defaults into one settings comparison table.
 - Recorded the approved desktop/tablet layout and added four card-face design studies with separated indices and pips.
+- Added a ten-of-spades comparison with public-domain references, a spacing proposal and links to Waddingtons card galleries.
