@@ -14,9 +14,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
       - name: Check generated bundle
         run: |
           node scripts/build.js
@@ -25,6 +22,10 @@ jobs:
         run: node --test test/*.test.js
       - name: Browser smoke test
         run: CHROME_BIN=google-chrome node test/smoke.browser.js
+      - name: Install Android SDK
+        run: |
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
       - uses: actions/upload-artifact@v4
