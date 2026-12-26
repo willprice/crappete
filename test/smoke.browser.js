@@ -1,0 +1,78 @@
+// End-to-end smoke test of the exact HTML, CSS and bundle shipped in the APK.
+// Requires Node 22+ and CHROME_BIN pointing to Chromium or Chrome.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {spawn} = require('node:child_process');
+const {pathToFileURL} = require('node:url');
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+async function main() {
+  const bin = process.env.CHROME_BIN || 'google-chrome';
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'crapette-smoke-'));
+  const url = pathToFileURL(path.resolve('app/src/main/assets/index.html')).href;
+  const browser = spawn(bin,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
+    '--allow-file-access-from-files','--remote-debugging-port=0','--user-data-dir='+dir,url],{stdio:'ignore'});
+  let launchError;
+  browser.on('error',e=>{ launchError=e; });
+  let ws;
+  try {
+    const portFile = path.join(dir,'DevToolsActivePort');
+    for(let i=0;i<150 && !fs.existsSync(portFile);i++) {
+      if (launchError) throw launchError;
+      if (browser.exitCode !== null) throw Error('Chrome exited '+browser.exitCode);
+      await sleep(100);
+    }
+    const port = fs.readFileSync(portFile,'utf8').split('\n')[0];
+    let pages = [];
+    for(let i=0;i<50;i++) {
+      pages = await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+      if(pages.some(p=>p.type==='page' && p.url===url)) break;
+      await sleep(100);
+    }
+    ws = new WebSocket(pages.find(p=>p.type==='page' && p.url===url).webSocketDebuggerUrl);
+    await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
+    let id=0; const pending=new Map(); const errors=[];
+    ws.onmessage = e => {
+      const m=JSON.parse(e.data);
+      if(m.id && pending.has(m.id)) { const {resolve,reject}=pending.get(m.id);pending.delete(m.id);m.error?reject(Error(m.error.message)):resolve(m.result); }
+      if(m.method==='Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text);
+    };
+    const call = (method,params={}) => new Promise((resolve,reject)=>{
+      const n=++id;pending.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params}));
+    });
+    async function evaluate(expression) {
+      const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+      if(r.exceptionDetails) throw Error(r.exceptionDetails.text);
+      return r.result.value;
+    }
+    await call('Runtime.enable');
+    for(let i=0;i<100;i++) { if(await evaluate("document.querySelectorAll('#foundations button').length === 8")) break; await sleep(100); }
+    assert.equal(await evaluate("document.querySelectorAll('#foundations button').length"),8);
+    assert.equal(await evaluate("document.querySelectorAll('#player-board button').length"),7);
+    await evaluate("document.querySelector('#help').click()");
+    assert.equal(await evaluate("document.querySelector('dialog').open"),true);
+    await evaluate("document.querySelector('#close').click()");
+    await evaluate("document.querySelector('#player-board [data-action=stock]').click()");
+    const state = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
+    assert.equal(state.players[0].waste.length,1);
+    await evaluate("document.querySelector('#player-board [data-zone=waste]').click()");
+    assert.match(await evaluate("document.querySelector('#status').textContent"),/highlighted/);
+    await sleep(1200);
+    const after = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
+    assert.ok(after.revision > state.revision,'computer should make a move');
+    await call('Page.reload');
+    for(let i=0;i<100;i++) { if(await evaluate("document.querySelectorAll('#foundations button').length === 8")) break; await sleep(100); }
+    assert.equal((await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))")).players[0].waste.length,1);
+    await evaluate("document.querySelector('#new-game').click(); document.querySelector('#confirm-deal').click()");
+    assert.equal((await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))")).players[0].waste.length,0);
+    assert.deepEqual(errors,[]);
+    console.log('Browser smoke passed');
+  } finally {
+    if(ws) ws.close();
+    browser.kill();
+    await sleep(300);
+    fs.rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});
+  }
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

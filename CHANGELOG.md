@@ -1,0 +1,11 @@
+# Development and environment log
+
+## 2026-12-26
+
+- Created the Android WebView shell, independent JavaScript game domain, application ports, browser and computer adapters, and test adapters.
+- Added a responsive card table, rules dialog, new-game flow and local game persistence.
+- Added unit, application, browser and Android WebView smoke tests and GitHub Actions CI.
+- Used the existing Android SDK and JDK 21 in Android Studio. No system packages were installed.
+- Copied Gradle caches into `/tmp/crapette-gradle` to avoid modifying the read-only home cache. Gradle downloaded missing build dependencies there and built the debug APK.
+- Generated the Gradle wrapper in the repository. Build outputs and local configuration are excluded from Git.
+- Ran Chromium smoke tests with the existing headless Chromium installation. Local Android emulator testing requires an available emulator or device.

@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
+      - name: Check generated bundle
+        run: |
+          node scripts/build.js
+          git diff --exit-code -- app/src/main/assets/bundle.js
+      - name: Unit and application tests
+        run: node --test test/*.test.js
+      - name: Browser smoke test
+        run: CHROME_BIN=google-chrome node test/smoke.browser.js
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crapette-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Android WebView smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: bash scripts/android-smoke.sh
