@@ -4,7 +4,19 @@ use thiserror::Error;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "u8", into = "u8")]
-pub struct Card(u8);
+pub struct Card {
+    deck: Deck,
+    suit: Suit,
+    rank: u8,
+}
+
+/// Identifies the original deck, even after a card changes hands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[repr(u8)]
+pub enum Deck {
+    First = 0,
+    Second = 1,
+}
 
 /// Suit order also defines the foundation rows and the serialized card IDs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -20,7 +32,15 @@ impl TryFrom<u8> for Card {
     type Error = &'static str;
     fn try_from(id: u8) -> Result<Self, Self::Error> {
         if id < 104 {
-            Ok(Self(id))
+            let deck = if id < 52 { Deck::First } else { Deck::Second };
+            let suit = match (id % 52) / 13 {
+                0 => Suit::Clubs,
+                1 => Suit::Diamonds,
+                2 => Suit::Hearts,
+                3 => Suit::Spades,
+                _ => unreachable!("card ID is validated"),
+            };
+            Ok(Self::new(deck, suit, id % 13 + 1).expect("valid rank"))
         } else {
             Err("card ID must be below 104")
         }
@@ -28,21 +48,24 @@ impl TryFrom<u8> for Card {
 }
 impl From<Card> for u8 {
     fn from(card: Card) -> Self {
-        card.0
+        card.deck as u8 * 52 + card.suit as u8 * 13 + card.rank - 1
     }
 }
 impl Card {
+    pub fn new(deck: Deck, suit: Suit, rank: u8) -> Result<Self, &'static str> {
+        if !(1..=13).contains(&rank) {
+            return Err("rank must be between 1 and 13");
+        }
+        Ok(Self { deck, suit, rank })
+    }
+    pub fn deck(self) -> Deck {
+        self.deck
+    }
     pub fn rank(self) -> u8 {
-        self.0 % 13 + 1
+        self.rank
     }
     pub fn suit(self) -> Suit {
-        match (self.0 % 52) / 13 {
-            0 => Suit::Clubs,
-            1 => Suit::Diamonds,
-            2 => Suit::Hearts,
-            3 => Suit::Spades,
-            _ => unreachable!("card ID is validated"),
-        }
+        self.suit
     }
     pub fn is_red(self) -> bool {
         matches!(self.suit(), Suit::Diamonds | Suit::Hearts)
@@ -147,7 +170,9 @@ fn shuffle(cards: &mut [Card], random: &mut impl RandomSource) {
 pub fn deal(random: &mut impl RandomSource, variant: Variant) -> GameState {
     let mut tableau: [Vec<Card>; 8] = std::array::from_fn(|_| Vec::new());
     let players = std::array::from_fn(|p| {
-        let mut deck: Vec<Card> = (0..52).map(|i| Card((p * 52 + i) as u8)).collect();
+        let mut deck: Vec<Card> = (0..52)
+            .map(|i| Card::try_from((p * 52 + i) as u8).expect("valid card ID"))
+            .collect();
         shuffle(&mut deck, random);
         let stock = deck.split_off(13);
         let reserve = deck;
