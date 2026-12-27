@@ -1,6 +1,7 @@
 // Build the existing table UI with Rust-backed application and AI adapters.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'web/dist');
@@ -39,3 +40,26 @@ const art = Object.fromEntries(fs.readdirSync(artDir).filter(n => n.endsWith('.s
   fs.readFileSync(path.join(artDir, name), 'utf8').replace(/<\?xml[^?]*\?>/, '').trim()
 ]));
 fs.writeFileSync(path.join(out, 'card-images.js'), 'window.CrapetteCardImages=' + JSON.stringify(art) + ';\n');
+
+// Version the complete module graph so browsers cannot reuse an older bundle
+// after a rebuild, including Firefox's cached dynamic imports.
+const hash = createHash('sha256');
+for (const file of ['index.html', 'web-entry.js', 'table.css', 'bundle.js', 'card-images.js',
+  'pkg/crapette_web.js', 'pkg/crapette_web_bg.wasm']) {
+  hash.update(fs.readFileSync(path.join(out, file)));
+}
+const version = hash.digest('hex').slice(0, 16);
+const indexPath = path.join(out, 'index.html');
+let html = fs.readFileSync(indexPath, 'utf8');
+for (const file of ['table.css', 'card-images.js', 'web-entry.js']) {
+  html = html.replace('"' + file + '"', '"' + file + '?v=' + version + '"');
+}
+fs.writeFileSync(indexPath, html);
+const entryPath = path.join(out, 'web-entry.js');
+let entrySource = fs.readFileSync(entryPath, 'utf8');
+for (const file of ['./pkg/crapette_web.js', './bundle.js']) {
+  entrySource = entrySource.replace("'" + file + "'", "'" + file + '?v=' + version + "'");
+}
+entrySource = entrySource.replace('await init();',
+  "await init({module_or_path: new URL('./pkg/crapette_web_bg.wasm?v=" + version + "', import.meta.url)});");
+fs.writeFileSync(entryPath, entrySource);
