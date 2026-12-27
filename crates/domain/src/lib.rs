@@ -46,6 +46,10 @@ impl TryFrom<u8> for Card {
         }
     }
 }
+/// Encodes a card as `deck * 52 + suit * 13 + (rank - 1)`.
+/// Decks are numbered 0 and 1, suits are clubs, diamonds, hearts, spades
+/// (0 through 3), and ranks run from ace (1) to king (13).
+/// The resulting IDs range from 0 through 103.
 impl From<Card> for u8 {
     fn from(card: Card) -> Self {
         card.deck as u8 * 52 + card.suit as u8 * 13 + card.rank - 1
