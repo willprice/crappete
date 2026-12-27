@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {nearestTarget}=require('../web/drag.js');
-const target=(left,top,right,bottom)=>({rect:{left,top,right,bottom}});
+const {nearestTarget}=require('../web/drag.ts');
+const target=(left:number,top:number,right:number,bottom:number)=>({rect:{left,top,right,bottom}});
 test('snaps within the margin and rejects distant drops',()=>{
   const a=target(10,10,60,80);
   assert.equal(nearestTarget(65,45,[a]),a);

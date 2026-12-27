@@ -1,0 +1,22 @@
+{
+  "name": "crapette",
+  "version": "1.0.0",
+  "description": "A single-player Crapette game with a Rust rules engine and computer player, compiled to WebAssembly for the browser.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node --import tsx scripts/build-web.ts",
+    "test": "node --import tsx --test test/*.test.ts",
+    "test:browser": "node --import tsx test/smoke.web.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/willprice/crappete.git"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}

@@ -17,20 +17,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Type-check TypeScript
+        run: npm run typecheck
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Check Rust
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test browser helpers
-        run: node --test test/card-art.test.js test/card-drag.test.js
+        run: npm test
       - name: Test Rust
         run: cargo test --workspace --locked
       - name: Install WebAssembly bindings
         run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - name: Build web
-        run: node scripts/build-web.js
+        run: npm run build
       - name: Browser smoke test
-        run: CHROME_BIN=google-chrome node test/smoke.web.js
+        run: CHROME_BIN=google-chrome npm run test:browser
       - uses: actions/upload-artifact@v4
         with:
           name: crapette-web

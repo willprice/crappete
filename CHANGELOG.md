@@ -1,5 +1,10 @@
 # Development and environment log
 
+## 2026-12-27
+
+- Migrated browser code, design studies, build tooling and tests to TypeScript.
+- Added strict TypeScript checks and npm-based build and test commands to CI.
+
 ## 2026-12-26
 
 - Removed the retired JavaScript engine, Android project and their build and test paths. The web UI now uses the Rust adapters directly.
