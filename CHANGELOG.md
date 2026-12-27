@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Added turn-based stock reveal and discard handoff, foundation priority, starter selection and recycle limits. Recorded the section-by-section rules audit in [AUDIT.md](AUDIT.md).
 - Embedded card SVG artwork in the app to prevent missing faces during frequent table updates.
 - Confirmed Mum’s variant as the default for new games and displayed the active variant in the app header.
 - Aligned the Android table with the approved mockup, including horizontal tableau fans, centered personal piles, English-pattern card faces, original court art and drag-and-snap controls.

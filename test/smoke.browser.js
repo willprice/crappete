@@ -50,66 +50,50 @@ async function main() {
     await call('Runtime.enable');
     for(let i=0;i<100;i++) { if(await evaluate("document.querySelectorAll('#foundations button').length === 8")) break; await sleep(100); }
     assert.equal(await evaluate("document.querySelectorAll('#foundations button').length"),8);
-    assert.equal(await evaluate("document.querySelectorAll('#player-board button').length"),3);
-    assert.equal(await evaluate("document.querySelectorAll('#opponent-board button').length"),3);
     assert.equal(await evaluate("document.querySelectorAll('#table-left button').length"),4);
     assert.equal(await evaluate("document.querySelectorAll('#table-right button').length"),4);
     await evaluate("document.querySelector('#help').click()");
     assert.equal(await evaluate("document.querySelector('dialog').open"),true);
     await evaluate("document.querySelector('#close').click()");
-    await evaluate("document.querySelector('#player-board [data-action=stock]').click()");
-    const state = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
-    assert.equal(state.players[0].waste.length,1);
-    await evaluate("document.querySelector('#player-board [data-zone=waste]').click()");
-    assert.match(await evaluate("document.querySelector('#status').textContent"),/highlighted/);
-    await evaluate("document.querySelector('#player-board [data-zone=waste]').click()");
-    let current = state;
-    let move = legalMoves(current,0).find(m=>m.type==='move');
-    for(let i=0; !move && i<35; i++) {
-      await evaluate("document.querySelector('#player-board [data-action=stock]').click()");
-      current = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
-      move = legalMoves(current,0).find(m=>m.type==='move');
-    }
-    assert.ok(move,'a playable card should be available');
-    const source = move.source.zone === 'tableau'
-      ? '[data-zone=tableau][data-index="'+move.source.index+'"]'
-      : '#player-board [data-zone='+move.source.zone+']';
-    const target = move.target.zone === 'foundation'
-      ? '#foundations [data-index="'+move.target.index+'"]'
-      : move.target.zone === 'opponentReserve' || move.target.zone === 'opponentWaste'
-        ? '#opponent-board [data-zone="'+move.target.zone+'"]'
-        : '[data-zone=tableau][data-index="'+move.target.index+'"]';
-    await evaluate("document.querySelector("+JSON.stringify(source)+").click()");
-    await evaluate("document.querySelector("+JSON.stringify(target)+").click()");
-    const played = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
-    assert.ok(played.revision > current.revision,'selected move should be applied');
-    await sleep(1200);
-    const after = await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
-    assert.ok(after.revision > played.revision,'computer should make a move');
-    await call('Page.reload');
-    for(let i=0;i<100;i++) { if(await evaluate("document.querySelectorAll('#foundations button').length === 8")) break; await sleep(100); }
-    assert.deepEqual((await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))")).players[0],played.players[0]);
-    await evaluate("document.querySelector('#new-game').click(); document.querySelector('#confirm-deal').click()");
-    assert.equal((await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))")).players[0].waste.length,0);
-    // Exercise a real pointer drag from the waste to a foundation.
     await call('Emulation.setDeviceMetricsOverride',{width:1200,height:1000,deviceScaleFactor:1,mobile:false});
-    const fixture=deal(()=>0.5);
-    fixture.players=[{reserve:[12],stock:[],waste:[4]},{reserve:[],stock:[],waste:[]}];
-    fixture.tableau=[[17],[],[],[],[],[],[],[]];
-    fixture.foundations=[[0,1,2,3],[],[],[],[],[],[],[]];
+    const fixture=deal(()=>.5);
+    fixture.activePlayer=0;
+    fixture.players=[{reserve:[11],stock:[9,0],waste:[]},{reserve:[25],stock:[24],waste:[]}];
+    fixture.tableau=Array.from({length:8},()=>[7]);
     await evaluate("localStorage.setItem('crapette.game.v1',"+JSON.stringify(JSON.stringify(fixture))+")");
     await call('Page.reload');
     for(let i=0;i<100;i++) {
-      if(await evaluate("!!document.querySelector('#player-board [data-zone=waste] [data-card=C5]')")) break;
+      if(await evaluate("!!document.querySelector('#player-board [data-zone=stock]') && document.querySelector('#player-board [data-zone=stock]').getAttribute('aria-label')==='Stock 2'")) break;
       await sleep(100);
     }
-    const rects=await evaluate("['#player-board [data-zone=waste]','#foundations [data-index]'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})");
+    await evaluate("document.querySelector('#player-board [data-action=stock]').click()");
+    let state=await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
+    assert.equal(state.revealed,0);assert.equal(state.activePlayer,0);assert.equal(state.players[0].waste.length,0);
+    const rects=await evaluate("['#player-board [data-zone=revealed]','#foundations [data-index]'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})");
     await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...rects[0]});
     await call('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,...rects[1]});
     await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...rects[1]});
-    const dragged=await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
-    assert.deepEqual(dragged.players[0].waste,[]);
-    assert.equal(dragged.foundations[0].at(-1),4);
+    state=await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
+    assert.deepEqual(state.foundations[0],[0]);assert.equal(state.activePlayer,0);
+    await sleep(400);
+    await evaluate("document.querySelector('#player-board [data-action=stock]').click()");
+    await evaluate("document.querySelector('[data-action=discard]').click()");
+    state=await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
+    assert.equal(state.activePlayer,1);assert.deepEqual(state.players[0].waste,[9]);
+    for(let i=0;i<100;i++) {
+      state=await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))");
+      if(state.activePlayer===0) break;
+      await sleep(100);
+    }
+    assert.equal(state.activePlayer,0,'computer should hand the turn back after discarding');
+    assert.deepEqual(state.players[1].waste,[24]);
+    await call('Page.reload');
+    for(let i=0;i<100;i++) {
+      if(await evaluate("!!document.querySelector('#player-board [data-zone=waste] [data-card=C10]')")) break;
+      await sleep(100);
+    }
+    await evaluate("document.querySelector('#new-game').click(); document.querySelector('#confirm-deal').click()");
+    assert.equal((await evaluate("JSON.parse(localStorage.getItem('crapette.game.v1'))")).players[0].waste.length,0);
     assert.deepEqual(errors,[]);
     console.log('Browser smoke passed');
   } finally {

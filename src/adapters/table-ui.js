@@ -24,9 +24,10 @@ function zoneButton(inner,label,action,zone,index,extra='') {
 }
 function renderSeat(p, human) {
   const targetClass = zone => selected && game.legal(0).some(m=>m.type==='move' && matches(m.source,selected) && m.target.zone===zone) ? 'legal' : '';
-  const stock = p.stock.length ? '<span class="card back"><span class="back-medallion">♠</span></span>' : '<span class="card empty">↻</span>';
+  const state=game.snapshot(), showing=state.activePlayer===(human?0:1) && state.revealed!=null;
+  const stock = showing ? card(state.revealed) : p.stock.length ? '<span class="card back"><span class="back-medallion">♠</span></span>' : '<span class="card empty">↻</span>';
   return '<div class="zones">'+
-    zoneButton(stock,'Stock '+p.stock.length,human?'stock':'none','stock')+
+    zoneButton(stock,showing?'Revealed':'Stock '+p.stock.length,human?(showing?'source':'stock'):'none',showing?'revealed':'stock',null,showing && human && matches(selected,{zone:'revealed'})?'selected':'')+
     zoneButton(card(top(p.waste)),'Waste',human?'source':'load',human?'waste':'opponentWaste',null,human?(matches(selected,{zone:'waste'})?'selected':''):targetClass('opponentWaste'))+
     zoneButton(card(top(p.reserve)),'Reserve '+p.reserve.length,human?'source':'load',human?'reserve':'opponentReserve',null,human?(matches(selected,{zone:'reserve'})?'selected':''):targetClass('opponentReserve'))+'</div>';
 }
@@ -57,24 +58,28 @@ function render() {
     const face = f.length ? card(top(f)) : '<span class="card empty foundation-empty">'+suits[Math.floor(index/2)]+'</span>';
     return '<button class="zone-button '+(legal?'legal':'')+'" data-action="foundation" data-index="'+index+'" aria-label="'+suits[Math.floor(index/2)]+' foundation '+(index%2+1)+'">'+face+'</button>';
   }).join('');
+  const can=game.legal(0);
+  $('turn-actions').innerHTML=can.filter(m=>['discard','endTurn'].includes(m.type)).map(m=>
+    '<button class="primary" data-action="'+m.type+'">'+(m.type==='discard'?'Discard and end turn':'End turn')+'</button>').join('');
   $('status').textContent = state.winner !== null ? (state.winner === 0 ? 'You won the game!' : 'Computer wins. Deal a new game to play again.') :
     selected ? 'Choose a highlighted destination, or select the card again to cancel.' :
-    thinking ? 'Computer is playing…' : computerBlocked ? 'Computer is blocked. It will check again after your next move.' : 'Select a card to move, or tap the stock to draw.';
+    thinking ? 'Computer is playing…' : state.activePlayer===1 ? 'Computer’s turn' : 'Your turn. Move a card or tap the stock to reveal a card.';
 }
 function schedule() {
   clearTimeout(timer);
-  thinking = false;
-  computerBlocked = false;
-  if (game.snapshot().winner !== null) return;
-  const cmd = computer.choose(game.snapshot(),game.legal(1));
-  if (!cmd) { computerBlocked = true; render(); return; }
-  thinking = true;
-  render();
-  timer = setTimeout(() => {
-    thinking = false;
+  thinking=false;
+  const state=game.snapshot();
+  if(state.winner!==null || state.activePlayer!==1) {render();return;}
+  const cmd=computer.choose(state,game.legal(1));
+  if(!cmd) {render();return;}
+  thinking=true;render();
+  timer=setTimeout(()=>{
+    thinking=false;
+    const before=game.snapshot().activePlayer;
     game.dispatch(1,cmd);
+    if(game.snapshot().activePlayer!==before) computer.reset();
     schedule();
-  }, 850);
+  },850);
 }
 game.subscribe(event => {
   if (event.type === 'dealt') { selected = null; computer.reset(); }
@@ -88,9 +93,10 @@ function submit(cmd) {
 document.addEventListener('click', e => {
   if(Date.now()<suppressClickUntil) {e.preventDefault();return;}
   const b = e.target.closest('[data-action]');
-  if (!b || game.snapshot().winner !== null) return;
+  if (!b || game.snapshot().winner !== null || game.snapshot().activePlayer!==0) return;
   const action = b.dataset.action, index = b.dataset.index == null ? undefined : Number(b.dataset.index);
   if (action === 'none') return;
+  if (action==='discard' || action==='endTurn') {selected=null;submit({type:action});return;}
   if (action === 'stock') { selected = null; if (!submit({type:'draw'})) submit({type:'recycle'}); render(); return; }
   const ref = {zone:b.dataset.zone, ...(index === undefined ? {} : {index})};
   if (action === 'foundation' || action === 'table' || action === 'load') {
@@ -100,14 +106,14 @@ document.addEventListener('click', e => {
   }
   if (action === 'source' || action === 'table') {
     const state = game.snapshot();
-    const pile = ref.zone === 'tableau' ? state.tableau[index] : state.players[0][ref.zone];
+    const pile = ref.zone === 'tableau' ? state.tableau[index] : ref.zone==='revealed' ? (state.revealed==null?[]:[state.revealed]) : state.players[0][ref.zone];
     selected = pile && pile.length && !matches(selected,ref) ? ref : null;
     render();
   }
 });
 const dialog = $('dialog');
 function showRules() {
-  $('dialog-content').innerHTML = '<h2>How to play</h2><p>Race the computer to clear your cards. Both players can use all eight shared tables and foundations.</p><ol><li>Tap a reserve, waste or shared table card, then a highlighted destination.</li><li>Foundations build up in the same suit from ace to king. Each suit has two foundations.</li><li>Shared tables build down in alternating colors. Move one exposed card at a time. In Mum’s variant, you can play the top of your waste to a table, foundation, or the opponent’s reserve or waste. Loading requires the same suit and a rank one higher or lower.</li><li>Fill an empty table from your reserve first if it has cards.</li><li>Tap the stock to turn a card onto the waste. When the stock is empty, tap it to recycle the waste.</li></ol><p>Play continuously. The first player to clear all their cards wins.</p>';
+  $('dialog-content').innerHTML = '<h2>How to play</h2><p>Race the computer to clear your cards. Both players can use all eight shared tables and foundations.</p><ol><li>Tap a reserve, waste or shared table card, then a highlighted destination.</li><li>Foundations build up in the same suit from ace to king. Each suit has two foundations.</li><li>Shared tables build down in alternating colors. Move one exposed card at a time. In Mum’s variant, you can play the top of your waste to a table, foundation, or the opponent’s reserve or waste. Loading requires the same suit and a rank one higher or lower.</li><li>Fill an empty table from your reserve first if it has cards.</li><li>Tap the stock to reveal a card. Play it legally or discard it to end your turn. When the stock is empty, tap it to recycle the waste if a recycle remains.</li></ol><p>Players alternate turns after a discard. The first player to clear their reserve, stock and waste wins.</p>';
   dialog.showModal();
 }
 $('help').onclick = $('rules').onclick = showRules;
@@ -136,9 +142,9 @@ function clearDrag() {
 }
 document.addEventListener('pointerdown',e=>{
   const el=e.target.closest('[data-action]');
-  if(drag || e.button!==0 || !el || !['source','table'].includes(el.dataset.action)) return;
+  if(game.snapshot().activePlayer!==0 || drag || e.button!==0 || !el || !['source','table'].includes(el.dataset.action)) return;
   const source=buttonRef(el), state=game.snapshot();
-  const pile=source.zone==='tableau'?state.tableau[source.index]:state.players[0][source.zone];
+  const pile=source.zone==='tableau'?state.tableau[source.index]:source.zone==='revealed'?(state.revealed==null?[]:[state.revealed]):state.players[0][source.zone];
   if(!pile?.length) return;
   drag={id:e.pointerId,el,source,x:e.clientX,y:e.clientY,rect:el.getBoundingClientRect()};
 });

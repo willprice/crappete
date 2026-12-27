@@ -20,9 +20,23 @@ async function main() {
     assert.equal(await evaluate("document.querySelectorAll('#foundations button').length"),8);
     await evaluate("document.querySelector('#help').click()");
     assert.equal(await evaluate("document.querySelector('dialog').open"),true);
-    await evaluate("document.querySelector('#close').click(); document.querySelector('#player-board [data-action=stock]').click()");
+    await evaluate("document.querySelector('#close').click()");
+    const {deal}=require('../src/domain/game');
+    const fixture=deal(()=>.5);
+    fixture.activePlayer=0;
+    fixture.players=[{reserve:[11],stock:[9],waste:[]},{reserve:[25],stock:[24],waste:[]}];
+    fixture.tableau=Array.from({length:8},()=>[7]);
+    await evaluate("AndroidStorage.setItem('crapette.game.v1',"+JSON.stringify(JSON.stringify(fixture))+"); location.reload()");
+    for(let i=0;i<100;i++) {
+      if(await evaluate("!!document.querySelector('#player-board [data-action=stock]') && document.querySelector('#player-board [data-action=stock]').getAttribute('aria-label')==='Stock 1'")) break;
+      await new Promise(r=>setTimeout(r,100));
+    }
+    await evaluate("document.querySelector('#player-board [data-action=stock]').click()");
     const s=await evaluate("JSON.parse(AndroidStorage.getItem('crapette.game.v1'))");
-    assert.equal(s.players[0].waste.length,1);
+    assert.equal(s.revealed,9);assert.equal(s.players[0].waste.length,0);
+    await evaluate("document.querySelector('[data-action=discard]').click()");
+    const discarded=await evaluate("JSON.parse(AndroidStorage.getItem('crapette.game.v1'))");
+    assert.equal(discarded.activePlayer,1);assert.deepEqual(discarded.players[0].waste,[9]);
     await evaluate("document.querySelector('#new-game').click(); document.querySelector('#confirm-deal').click()");
     assert.equal((await evaluate("JSON.parse(AndroidStorage.getItem('crapette.game.v1'))")).players[0].waste.length,0);
     console.log('Android WebView smoke passed');
