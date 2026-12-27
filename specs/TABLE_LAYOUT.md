@@ -9,6 +9,6 @@ The layout in [mockups/table.html](../mockups/table.html) is approved for deskto
 - Place the opponent's personal piles above the shared area and the player's below it.
 - Arrange both personal rows from left to right as Stock, Waste, Reserve.
 
-Card faces should keep corner indices and central pips in separate areas without overlap. Use the [English-pattern artwork](../mockups/english-pattern/README.md) selected from the card design studies. Tableau cards show their rank and suit along the outward-facing edge when covered.
+Card faces should keep corner indices and central pips in separate areas without overlap. Use the [English-pattern artwork](../assets/english-pattern/README.md) selected from the card design studies. Tableau cards show their rank and suit along the outward-facing edge when covered.
 
 This specification covers desktop and landscape tablet. Phone layout remains open.

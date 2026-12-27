@@ -49,7 +49,7 @@ window.CardArt = (() => {
     const cls='card pattern-face '+(['D','H'].includes(s)?'red ':'')+extra;
     const art=window.CrapetteCardImages?.[code];
     const image=art ? '<span class="face-art" data-card="'+code+'" aria-hidden="true">'+art+'</span>' :
-      '<img class="face-art" data-card="'+code+'" src="english-pattern/'+code+'.svg" alt="" draggable="false">';
+      '<img class="face-art" data-card="'+code+'" src="../assets/english-pattern/'+code+'.svg" alt="" draggable="false">';
     const content=image+'<span class="pattern-index" aria-hidden="true">'+r+icon(s)+'</span>';
     return action ? '<button class="'+cls+'" data-action="'+action+'" aria-label="'+label+'">'+content+'</button>' :
       '<div class="'+cls+'" role="img" aria-label="'+label+'">'+content+'</div>';

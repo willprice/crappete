@@ -33,7 +33,7 @@ fs.writeFileSync(path.join(out, 'bundle.js'), bundle);
 for (const file of ['index.html', 'table.css', 'web-entry.js']) {
   fs.copyFileSync(path.join(root, 'web', file), path.join(out, file));
 }
-const artDir = path.join(root, 'mockups/english-pattern');
+const artDir = path.join(root, 'assets/english-pattern');
 const art = Object.fromEntries(fs.readdirSync(artDir).filter(n => n.endsWith('.svg')).map(name => [
   path.basename(name, '.svg'),
   fs.readFileSync(path.join(artDir, name), 'utf8').replace(/<\?xml[^?]*\?>/, '').trim()

@@ -1,6 +1,6 @@
 'use strict';
 const {rank,suit,red,top} = require('./card-display');
-const CardArt = require('../mockups/cards');
+const CardArt = require('../assets/cards');
 const {nearestTarget} = require('./drag');
 const {createGameService} = require('./game-service');
 const {createBrowserIO} = require('./browser-io');
