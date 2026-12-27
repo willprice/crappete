@@ -8,5 +8,5 @@ const studies = [
 document.getElementById('studies').innerHTML=studies.map(([id,title,description],i)=>
   '<section class="study" data-deck="'+id+'"><div class="study-copy"><div class="eyebrow">OPTION 0'+(i+1)+'</div>'+
   '<h2>'+title+'</h2><p>'+description+'</p><a class="choose" href="table.html?deck='+id+'">Preview on table <span>→</span></a></div>'+
-  '<div class="sample-cards">'+['H7','S10','DQ','CA'].map(c=>CardArt.face(c)).join('')+'</div></section>'
+  '<div class="sample-cards">'+['H7','S10','DQ','CA'].map(c=>StudyCardArt.face(c)).join('')+'</div></section>'
 ).join('');

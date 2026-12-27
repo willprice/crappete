@@ -4,7 +4,7 @@ const suitNames = {C:'Clubs',D:'Diamonds',H:'Hearts',S:'Spades'};
 const suitIcon = s => '<svg aria-hidden="true" viewBox="0 0 32 32"><use href="#'+suits[s]+'"/></svg>';
 const requestedDeck = new URLSearchParams(location.search).get('deck');
 const deck = ['english','victorian','french','minimal'].includes(requestedDeck) ? requestedDeck : 'pattern';
-const face = deck === 'pattern' ? CardArt.pattern : CardArt.face;
+const face = deck === 'pattern' ? CardArt.face : StudyCardArt.face;
 function back() {
   return '<div class="card back" role="img" aria-label="Face-down stock"><span class="back-medallion">'+suitIcon('S')+'</span></div>';
 }

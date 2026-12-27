@@ -9,15 +9,15 @@ const io = createBrowserIO(window.localStorage);
 const game = createGameService(io);
 const computer = createComputer();
 const $ = id => document.getElementById(id);
-const suits = ['♣','♥','♦','♠'];
+const suits = ['♣','♦','♥','♠'];
 const ranks = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-const suitNames=['clubs','hearts','diamonds','spades'];
+const suitNames=['clubs','diamonds','hearts','spades'];
 let selected = null, timer = null, thinking = false, drag=null, suppressClickUntil=0;
 const matches = (a,b) => a && b && a.zone === b.zone && a.index === b.index;
 function card(id, extra = '') {
   if (id == null) return '<span class="card empty '+extra+'">·</span>';
-  const r=ranks[rank(id)], s=['C','H','D','S'][suit(id)];
-  return CardArt.pattern(s+r,extra);
+  const r=ranks[rank(id)], s=['C','D','H','S'][suit(id)];
+  return CardArt.face(s+r,extra);
 }
 function zoneButton(inner,label,action,zone,index,extra='') {
   return '<div class="zone"><button class="zone-button '+extra+'" data-action="'+action+'" data-zone="'+zone+'" '+(index == null?'':'data-index="'+index+'"')+' aria-label="'+label+'">'+inner+'</button><span class="label">'+label+'</span></div>';

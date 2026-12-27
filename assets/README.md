@@ -1,3 +1,5 @@
 # Card assets
 
-[English-pattern artwork](english-pattern/README.md) contains the selected SVG faces for aces and number cards. [cards.js](cards.js) renders card faces, including the original illustrated court cards, for the web game and design studies.
+[English-pattern card faces](english-pattern/README.md) contains a complete SVG for each of the 52 cards. The court illustrations retain the original mockup designs.
+
+[cards.js](cards.js) selects the appropriate SVG and supplies accessible labels and covered-card indices.

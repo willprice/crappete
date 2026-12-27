@@ -1,5 +1,5 @@
 'use strict';
-document.getElementById('current').innerHTML=CardArt.face('S10');
+document.getElementById('current').innerHTML=StudyCardArt.face('S10');
 const icon='<svg viewBox="0 0 32 32" aria-hidden="true"><use href="#spade"/></svg>';
 const points=[[33,19],[67,19],[50,30],[33,40],[67,40],[33,60],[67,60],[50,70],[33,81],[67,81]];
 const pips=points.map(([x,y])=>'<span class="pip '+(y>50?'inverted':'')+'" style="left:'+x+'%;top:'+y+'%">'+icon+'</span>').join('');
