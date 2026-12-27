@@ -63,6 +63,13 @@ async function main() {
     assert.equal(await evaluate("document.querySelectorAll('#foundations button').length"),8);
     assert.equal(await evaluate("document.querySelectorAll('#table-left button').length"),4);
     assert.equal(await evaluate("document.querySelectorAll('#table-right button').length"),4);
+    assert.equal(await evaluate(`(() => {
+      const card=document.querySelector('#table-left .pattern-face');
+      card.classList.add('covered');
+      const direction=getComputedStyle(card.querySelector('.pattern-index')).flexDirection;
+      card.classList.remove('covered');
+      return direction;
+    })()`),'column');
     await evaluate("document.querySelector('#help').click()");
     assert.equal(await evaluate("document.querySelector('dialog').open"),true);
     await evaluate("document.querySelector('#close').click()");
