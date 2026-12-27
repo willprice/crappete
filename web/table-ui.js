@@ -40,8 +40,12 @@ function renderTable(pile,index) {
     return '<div class="fan-card" style="--i:'+i+';z-index:'+(i+1)+'">'+
       (topCard?'<button class="zone-button '+(matches(selected,ref)?'selected':legal?'legal':'')+'" data-action="table" data-zone="tableau" data-index="'+index+'" aria-label="Table '+(index+1)+', '+ranks[rank(id)]+' of '+suitNames[suit(id)]+'">'+art+'</button>':art)+'</div>';
   }).join('') : '<div class="fan-card"><button class="zone-button '+(legal?'legal':'')+'" data-action="table" data-zone="tableau" data-index="'+index+'" aria-label="Empty table '+(index+1)+'">'+card(null)+'</button></div>';
-  return '<div class="fan" style="--gaps:'+Math.max(1,pile.length-1)+';--count:'+pile.length+'">'+cards+'</div>';
+  return '<div class="fan-viewport"><div class="fan" style="--gaps:'+Math.max(1,pile.length-1)+';--count:'+pile.length+'">'+cards+'</div></div>';
 }
+function showLatestCards() {
+  document.querySelectorAll('#table-right .fan-viewport').forEach(view=>{view.scrollLeft=view.scrollWidth;});
+}
+window.addEventListener('resize',showLatestCards);
 function render() {
   clearDrag();
   const state = game.snapshot();
@@ -52,6 +56,7 @@ function render() {
   $('player-count').textContent = state.players[0].reserve.length+' reserve cards';
   $('table-left').innerHTML = state.tableau.slice(0,4).map((p,i)=>renderTable(p,i)).join('');
   $('table-right').innerHTML = state.tableau.slice(4).map((p,i)=>renderTable(p,i+4)).join('');
+  showLatestCards();
   $('foundations').innerHTML = state.foundations.map((f,index) => {
     const ref = {zone:'foundation',index};
     const legal = selected && game.legal(0).some(m=>m.type==='move' && matches(m.source,selected) && matches(m.target,ref));

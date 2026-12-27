@@ -78,6 +78,29 @@ async function main() {
       foundations:Array.from({length:8},()=>[]),winner:null,revision:0};
     fixture.activePlayer=0;
     fixture.players=[{reserve:[11],stock:[9,0],waste:[]},{reserve:[25],stock:[24],waste:[]}];
+    fixture.tableau=Array.from({length:8},()=>[38,49,10,50]);
+    await evaluate("localStorage.setItem('crapette.game.v1',"+JSON.stringify(JSON.stringify(fixture))+")");
+    await call('Page.reload');
+    for(let i=0;i<100;i++) {
+      if(await evaluate("!!document.querySelector('#table-left .covered[data-card], #table-left .covered [data-card]')")) break;
+      await sleep(100);
+    }
+    for(const width of [1200,375]) {
+      await call('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:false});
+      assert.equal(await evaluate(`(() => {
+        const fans=[...document.querySelectorAll('#table-left .fan-viewport:first-child .fan, #table-right .fan-viewport:first-child .fan')];
+        return fans.length===2 && fans.every(fan=>{
+          fan.scrollIntoView({block:'center'});
+          const cards=[...fan.querySelectorAll('.card.covered')];
+          return cards.length===3 && cards.every(card=>{
+            const index=card.querySelector('.pattern-index'), r=index.getBoundingClientRect();
+            return r.width>0 && r.height>0 &&
+              document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.card')===card;
+          });
+        });
+      })()`),true,'covered court indices must remain visible at '+width+'px');
+    }
+    await call('Emulation.setDeviceMetricsOverride',{width:1200,height:1000,deviceScaleFactor:1,mobile:false});
     fixture.tableau=Array.from({length:8},()=>[7]);
     await evaluate("localStorage.setItem('crapette.game.v1',"+JSON.stringify(JSON.stringify(fixture))+")");
     await call('Page.reload');

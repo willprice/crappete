@@ -38,7 +38,7 @@ h1{font:normal 31px/1 Georgia,serif;letter-spacing:-.05em;margin:0}
 .card.covered .index.reverse,.card.covered .court,.pattern-index{display:none}
 .card.covered .face-art{visibility:hidden}
 .card.pattern-face.covered{background:linear-gradient(145deg,#fffef6,#f4edda)}
-.card.covered .pattern-index{position:absolute;top:4%;left:2px;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 clamp(8px,.95vw,13px)/1 Georgia,serif}
+.card.covered .pattern-index{position:absolute;top:4%;left:2px;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 clamp(8px,.95vw,12px)/1 Georgia,serif}
 .card.covered .pattern-index svg{width:.85em;height:.85em}
 #table-left .card.covered .index,#table-left .pattern-index{left:auto;right:5%}
 #table-left .pattern-index{left:auto;right:2px}
@@ -52,7 +52,8 @@ h1{font:normal 31px/1 Georgia,serif;letter-spacing:-.05em;margin:0}
 .table-column,.foundation-grid{display:grid;gap:7px}
 .foundation-grid{grid-template-columns:repeat(2,var(--cw))}
 .foundation-area{min-width:0}
-.fan{position:relative;width:100%;height:calc(var(--cw) / .70);container-type:inline-size;--step:min(16px,2.5vw)}
+.fan-viewport{width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.fan{position:relative;width:max(100%,calc(var(--cw) + var(--gaps) * var(--min-step,14px)));height:calc(var(--cw) / .70);container-type:inline-size;--step:min(16px,2.5vw)}
 .fan-card{position:absolute;top:0;left:calc(var(--i,0) * var(--step));width:var(--cw)}
 #table-left .fan-card{left:auto;right:calc(var(--i,0) * var(--step))}
 .fan-card .card{width:100%}
@@ -85,7 +86,8 @@ dialog .primary{border:0;border-radius:10px;padding:11px 18px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .seat{display:grid;grid-template-columns:1fr auto 1fr}
 
-@supports (width:1cqw){.fan{--step:min(18px,calc((100cqw - var(--cw)) / var(--gaps)))}}
+@supports (width:1cqw){.fan{--step:max(var(--min-step,14px),min(18px,calc((100cqw - var(--cw)) / var(--gaps))))}}
+@media(max-width:460px){.fan{--min-step:11px}}
 @media(max-width:460px){
   .seat{grid-template-columns:minmax(0,1fr) auto}
   .seat-info{min-width:0}
