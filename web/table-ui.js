@@ -1,18 +1,18 @@
 'use strict';
-const {rank,suit,red,top} = require('../domain/game');
-const CardArt = require('../../mockups/cards');
-const {nearestTarget} = require('../../mockups/drag');
-const {createGameService} = require('../application/game-service');
+const {rank,suit,red,top} = require('./card-display');
+const CardArt = require('../mockups/cards');
+const {nearestTarget} = require('./drag');
+const {createGameService} = require('./game-service');
 const {createBrowserIO} = require('./browser-io');
 const {createComputer} = require('./computer');
-const io = createBrowserIO(window.AndroidStorage || window.localStorage);
+const io = createBrowserIO(window.localStorage);
 const game = createGameService(io);
 const computer = createComputer();
 const $ = id => document.getElementById(id);
 const suits = ['♣','♥','♦','♠'];
 const ranks = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const suitNames=['clubs','hearts','diamonds','spades'];
-let selected = null, timer = null, thinking = false, computerBlocked = false, drag=null, suppressClickUntil=0;
+let selected = null, timer = null, thinking = false, drag=null, suppressClickUntil=0;
 const matches = (a,b) => a && b && a.zone === b.zone && a.index === b.index;
 function card(id, extra = '') {
   if (id == null) return '<span class="card empty '+extra+'">·</span>';
@@ -123,7 +123,6 @@ $('new-game').onclick = () => {
   dialog.showModal();
   $('confirm-deal').onclick = () => { dialog.close(); game.newGame(); schedule(); };
 };
-window.handleBack = () => { if (dialog.open) { dialog.close(); return true; } if (selected) { selected = null; render(); return true; } return false; };
 render();
 schedule();
 

@@ -1,6 +1,6 @@
 # Rules compliance audit
 
-Independent section reviews of engine commit `a90d230`, before the changes following this audit. References are to [RULES.md](specs/RULES.md), [game.js](src/domain/game.js), [computer.js](src/adapters/computer.js) and [table-ui.js](src/adapters/table-ui.js).
+Independent section reviews of engine commit `a90d230`, before the changes following this audit. References are to [RULES.md](specs/RULES.md), the JavaScript engine and adapters at that commit (available in Git history).
 
 | Section | Result at audited commit | Findings |
 | --- | --- | --- |

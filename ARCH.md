@@ -13,7 +13,7 @@ Crapette uses hexagonal architecture. The active implementation runs the Rust en
 
 The table UI renders the state, submits commands and schedules the computer. `web/game-service.js` connects the WebAssembly session to browser storage and notifications. `web/computer.js` calls the Rust computer player. `web/card-display.js` supplies display helpers backed by Rust.
 
-`scripts/build-web.js` compiles the WebAssembly module and packages the UI and card artwork into `web/dist/`. The UI is shared with the previous implementation, with the Rust adapters substituted at build time. No JavaScript game rules are included in the web build.
+`scripts/build-web.js` compiles the WebAssembly module and packages the UI and card artwork into `web/dist/`. The browser UI lives in `web/table-ui.js`. It uses Rust for game rules and AI.
 
 ## Tests
 
@@ -21,4 +21,4 @@ Rust integration tests exercise the domain, application ports and computer. Prop
 
 ## Future platforms
 
-Android and iOS integration is deferred. Keep the Rust domain and application free of browser and platform APIs so a future native binding crate can expose the same service. The old JavaScript engine and mobile project remain for reference and are outside the active web build.
+Android and iOS integration is deferred. Keep the Rust domain and application free of browser and platform APIs so a future native binding crate can expose the same service. Native bindings can be added as a separate crate when that work begins.

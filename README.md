@@ -33,4 +33,4 @@ The browser smoke test requires Chromium or Chrome. GitHub Actions runs these ch
 
 ## Project status
 
-The Rust workspace is the active web implementation. The previous JavaScript engine and mobile project remain in the repository as legacy code. Mobile integration is deferred.
+The Rust workspace is the game implementation. Mobile integration is deferred.

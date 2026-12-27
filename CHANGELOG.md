@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- Removed the retired JavaScript engine, Android project and their build and test paths. The web UI now uses the Rust adapters directly.
+
 - Ported the active web engine, application service and computer player to Rust with WebAssembly bindings. Web CI now runs Rust checks and browser smoke tests. Mobile integration remains deferred.
 
 - Added turn-based stock reveal and discard handoff, foundation priority, starter selection and recycle limits. Recorded the section-by-section rules audit in [AUDIT.md](AUDIT.md).

@@ -10,26 +10,20 @@ fs.mkdirSync(out, { recursive: true });
 run('wasm-bindgen', ['target/wasm32-unknown-unknown/release/crapette_web.wasm',
   '--target', 'web', '--out-dir', 'web/dist/pkg', '--out-name', 'crapette_web']);
 
-const replacements = new Map([
-  ['src/domain/game.js', 'web/card-display.js'],
-  ['src/application/game-service.js', 'web/game-service.js'],
-  ['src/adapters/computer.js', 'web/computer.js']
-]);
 const modules = new Map();
 function visit(file) {
   const id = path.relative(root, file).replaceAll(path.sep, '/');
   if (modules.has(id)) return id;
   modules.set(id, '');
-  const actual = replacements.get(id) || id;
-  const source = fs.readFileSync(path.join(root, actual), 'utf8')
+  const source = fs.readFileSync(file, 'utf8')
     .replace(/require\(['"]([^'"]+)['"]\)/g, (_, spec) => {
       if (!spec.startsWith('.')) throw Error('Unexpected dependency: ' + spec);
       return 'require(' + JSON.stringify(visit(path.resolve(path.dirname(file), spec + '.js'))) + ')';
-    }).replace('window.AndroidStorage || window.localStorage', 'window.localStorage');
+    });
   modules.set(id, source);
   return id;
 }
-const entry = visit(path.join(root, 'src/adapters/table-ui.js'));
+const entry = visit(path.join(root, 'web/table-ui.js'));
 const body = [...modules].map(([id, source]) => JSON.stringify(id) +
   ':function(module,exports,require){\n' + source + '\n}').join(',\n');
 const bundle = '(function(){const modules={' + body +
