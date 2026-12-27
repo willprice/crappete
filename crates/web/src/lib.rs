@@ -75,7 +75,7 @@ pub fn card_rank(id: u8) -> Result<u8, JsValue> {
 }
 #[wasm_bindgen]
 pub fn card_suit(id: u8) -> Result<u8, JsValue> {
-    Card::try_from(id).map(|c| c.suit()).map_err(js_error)
+    Card::try_from(id).map(|c| c.suit() as u8).map_err(js_error)
 }
 #[wasm_bindgen]
 pub fn card_is_red(id: u8) -> Result<bool, JsValue> {

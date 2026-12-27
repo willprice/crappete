@@ -6,6 +6,16 @@ use thiserror::Error;
 #[serde(try_from = "u8", into = "u8")]
 pub struct Card(u8);
 
+/// Suit order also defines the foundation rows and the serialized card IDs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[repr(u8)]
+pub enum Suit {
+    Clubs = 0,
+    Diamonds = 1,
+    Hearts = 2,
+    Spades = 3,
+}
+
 impl TryFrom<u8> for Card {
     type Error = &'static str;
     fn try_from(id: u8) -> Result<Self, Self::Error> {
@@ -25,11 +35,17 @@ impl Card {
     pub fn rank(self) -> u8 {
         self.0 % 13 + 1
     }
-    pub fn suit(self) -> u8 {
-        (self.0 % 52) / 13
+    pub fn suit(self) -> Suit {
+        match (self.0 % 52) / 13 {
+            0 => Suit::Clubs,
+            1 => Suit::Diamonds,
+            2 => Suit::Hearts,
+            3 => Suit::Spades,
+            _ => unreachable!("card ID is validated"),
+        }
     }
     pub fn is_red(self) -> bool {
-        matches!(self.suit(), 1 | 2)
+        matches!(self.suit(), Suit::Diamonds | Suit::Hearts)
     }
 }
 
