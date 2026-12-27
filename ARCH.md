@@ -1,25 +1,24 @@
 # Architecture
 
-Crapette uses hexagonal architecture (ports and adapters). The Android activity hosts a local WebView and contains no game rules.
+Crapette uses hexagonal architecture. The active implementation runs the Rust engine in the browser via WebAssembly.
 
-## Boundaries
+## Crates
 
-- **Domain** (`src/domain`) owns cards, state, legal moves, transitions and victory detection. It has no browser, Android, storage or timing dependencies.
-- **Application** (`src/application`) exposes a command dispatcher as the inbound port. It coordinates the domain and calls outbound ports for persistence and event publication.
-- **Ports** (`src/ports`) document the contracts for game commands, snapshots and events. Adapters implement these contracts using ordinary JavaScript objects.
-- **Adapters** (`src/adapters`) connect the application to browser storage, the table UI and a computer player. The computer chooses from legal commands and has no authority to mutate state.
-- **Test adapters** (`test/adapters`) provide in-memory storage, recorded events and seeded randomness. Tests exercise the same ports without Android or browser globals.
+- `crates/domain` owns cards, game state, legal commands, transitions, turn handling and variant rules. It accepts a `RandomSource` for deterministic deals.
+- `crates/application` owns the game service, versioned save migration and the `GameStore` and `EventSink` ports. A failed store operation leaves the service state unchanged.
+- `crates/ai` selects commands using `VisiblePosition` and the engine’s legal commands. It cannot inspect hidden stock or reserve cards.
+- `crates/web` exposes the service and computer through wasm-bindgen. The browser boundary uses JSON for compatibility with the existing table UI and saved games.
 
-## Flow
+## Browser adapter
 
-The table or computer submits a command to the application. The domain validates it and returns a new state. The application saves the snapshot and publishes an event. The table renders the snapshot and the computer schedules its next command. The computer pauses when no unvisited move is reachable through the stock cycle, and checks again after a player command. Commands rejected by the domain leave the state unchanged.
+The table UI renders the state, submits commands and schedules the computer. `web/game-service.js` connects the WebAssembly session to browser storage and notifications. `web/computer.js` calls the Rust computer player. `web/card-display.js` supplies display helpers backed by Rust.
 
-## Rules variant
+`scripts/build-web.js` compiles the WebAssembly module and packages the UI and card artwork into `web/dist/`. The UI is shared with the previous implementation, with the Rust adapters substituted at build time. No JavaScript game rules are included in the web build.
 
-Each player has a 52-card deck, a 13-card reserve, a stock and a waste. Eight shared tableau piles build downward in alternating colors. Either player may move an exposed card from any tableau. A vacant tableau is filled from the acting player’s reserve first, then their waste when available. Eight shared foundations build by suit from ace to king, with two foundations per suit arranged in four rows. The first player whose cards have all reached foundations wins. Stock is turned one card at a time and recycled when exhausted.
+## Tests
 
-Version 1 saves are migrated to the shared-table layout when loaded.
+Rust integration tests exercise the domain, application ports and computer. Property tests check card conservation and turn handoff across generated games. The Chromium smoke test serves the built site and exercises the real WebAssembly interface, dragging, discard, computer play and persistence.
 
-## Delivery
+## Future platforms
 
-The browser adapter is bundled with the domain into the Android assets directory by a dependency-free Node build script. The same assets can be served locally for browser smoke tests. Android loads only packaged assets.
+Android and iOS integration is deferred. Keep the Rust domain and application free of browser and platform APIs so a future native binding crate can expose the same service. The old JavaScript engine and mobile project remain for reference and are outside the active web build.

@@ -7,3 +7,9 @@
 - Never change the specification merely to match existing code or failing tests. Change it only when the user requests or approves a rules change.
 - If the specification is ambiguous or internally inconsistent, identify the ambiguity and ask the user before choosing a rule.
 - When changing game behavior, read the specification first and add or update tests covering the relevant rules.
+
+## Platform direction
+
+- The current port targets the web through Rust and WebAssembly. Android and iOS integration is planned for a later phase.
+- Keep the domain and application crates platform-independent. Keep browser APIs, WebAssembly bindings and storage in adapters.
+- Preserve portable interfaces and deterministic tests so native Kotlin/Swift bindings can be added later without rewriting game rules. Do not add mobile integration work to the web-only port.

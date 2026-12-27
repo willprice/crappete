@@ -1,31 +1,36 @@
 # Crapette
 
-An offline, single-player Android card game inspired by Russian Bank, with a computer opponent.
+A single-player Crapette game with a Rust rules engine and computer player, compiled to WebAssembly for the browser.
 
-See the canonical [Game specifications](specs/README.md), [Architecture](ARCH.md) and [Development log](CHANGELOG.md). The draft rules await review before engine changes.
+See the [game specifications](specs/README.md), [architecture](ARCH.md), [rules audit](AUDIT.md) and [development log](CHANGELOG.md).
 
-## Design preview
+## Build and play
 
-Open the standalone [desktop and tablet table mockup](mockups/table.html) for an interactive layout study.
-
-## Build
-
-Requirements are JDK 21, Android SDK platform 36.1 and Node.js 22+. The repository includes the Gradle wrapper.
+Install stable Rust, Node.js 22 or newer, the WebAssembly target and the matching binding generator.
 
 ```sh
-node scripts/build.js
-./gradlew :app:assembleDebug
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+node scripts/build-web.js
+python3 -m http.server 8767 --bind 127.0.0.1 --directory web/dist
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Set `ANDROID_HOME` to your SDK location or configure `local.properties` locally. Rebuild the bundle after changing JavaScript sources.
+Open http://127.0.0.1:8767/index.html. The build writes the self-contained site to `web/dist/`. Serve it over HTTP or HTTPS so the browser can load the WebAssembly module.
 
-## Tests
+Mum’s variant is the default. Games are saved in browser local storage using the existing save key.
+
+## Checks
 
 ```sh
-node --test test/*.test.js
-CHROME_BIN=google-chrome node test/smoke.browser.js
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+node scripts/build-web.js
+CHROME_BIN=google-chrome node test/smoke.web.js
 ```
 
-The browser smoke test exercises the packaged table, moves, computer play, persistence and new-game flow. With a running Android emulator and the debug APK built, run `bash scripts/android-smoke.sh` to exercise the installed WebView. This installs the debug APK and replaces the app's current game.
+The browser smoke test requires Chromium or Chrome. GitHub Actions runs these checks and builds the web target.
 
-GitHub Actions runs the tests, builds the APK and runs the Android smoke test on an emulator.
+## Project status
+
+The Rust workspace is the active web implementation. The previous JavaScript engine and mobile project remain in the repository as legacy code. Mobile integration is deferred.
