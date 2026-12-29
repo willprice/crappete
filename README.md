@@ -23,6 +23,7 @@ Mum’s variant is the default. Games are saved in browser local storage using t
 ## Checks
 
 ```sh
+npm run format:check
 npm run typecheck
 npm test
 cargo fmt --all -- --check
@@ -37,3 +38,5 @@ The browser smoke test requires Chromium or Chrome. GitHub Actions runs these ch
 ## Project status
 
 The Rust workspace is the game implementation. Mobile integration is deferred.
+
+Run `npm run format` to format TypeScript sources with Prettier.
