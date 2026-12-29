@@ -1,5 +1,12 @@
 # Development and environment log
 
+## Shuffle implementation
+
+- Replaced the custom rejection loop with `rand` 0.10.5's slice shuffle through
+  the existing `RandomSource` port. Seeded deals change with the new shuffle.
+- Added tests for the RNG bridge and shuffling with a fixed source. No system
+  packages were installed.
+
 ## Mutation testing
 
 - Added the `cargo mutate` workspace alias and a GitHub Actions job that publishes

@@ -157,17 +157,66 @@ pub trait RandomSource {
     fn next_u64(&mut self) -> u64;
 }
 
+// Bridge the domain's randomness port to rand's shuffle API.
+struct ShuffleRandom<'a, R>(&'a mut R);
+
+impl<R: RandomSource> rand::TryRng for ShuffleRandom<'_, R> {
+    type Error = std::convert::Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+        Ok(self.0.next_u64() as u32)
+    }
+
+    fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+        Ok(self.0.next_u64())
+    }
+
+    fn try_fill_bytes(&mut self, dst: &mut [u8]) -> Result<(), Self::Error> {
+        for chunk in dst.chunks_mut(8) {
+            let bytes = self.0.next_u64().to_le_bytes();
+            chunk.copy_from_slice(&bytes[..chunk.len()]);
+        }
+        Ok(())
+    }
+}
+
 fn shuffle(cards: &mut [Card], random: &mut impl RandomSource) {
-    for i in (1..cards.len()).rev() {
-        let bound = (i + 1) as u64;
-        let limit = u64::MAX - u64::MAX % bound;
-        let n = loop {
-            let n = random.next_u64();
-            if n < limit {
-                break n;
-            }
-        };
-        cards.swap(i, (n % bound) as usize);
+    use rand::seq::SliceRandom;
+    cards.shuffle(&mut ShuffleRandom(random));
+}
+
+#[cfg(test)]
+mod shuffle_tests {
+    use super::*;
+    use rand::TryRng;
+
+    struct Fixed(u64);
+    impl RandomSource for Fixed {
+        fn next_u64(&mut self) -> u64 {
+            self.0
+        }
+    }
+
+    #[test]
+    fn bridge_fills_bytes_including_partial_words() {
+        let mut source = Fixed(0x0807060504030201);
+        let mut bridge = ShuffleRandom(&mut source);
+        assert_eq!(bridge.try_next_u32().unwrap(), 0x04030201);
+        assert_eq!(bridge.try_next_u64().unwrap(), 0x0807060504030201);
+        let mut bytes = [0; 10];
+        bridge.try_fill_bytes(&mut bytes).unwrap();
+        assert_eq!(bytes, [1, 2, 3, 4, 5, 6, 7, 8, 1, 2]);
+    }
+
+    #[test]
+    fn shuffle_terminates_with_fixed_randomness_and_preserves_cards() {
+        let mut cards: Vec<Card> = (0..52).map(|id| Card::try_from(id).unwrap()).collect();
+        let mut expected = cards.clone();
+        shuffle(&mut cards, &mut Fixed(0));
+        assert_ne!(cards, expected);
+        cards.sort_by_key(|card| u8::from(*card));
+        expected.sort_by_key(|card| u8::from(*card));
+        assert_eq!(cards, expected);
     }
 }
 
