@@ -185,41 +185,6 @@ fn shuffle(cards: &mut [Card], random: &mut impl RandomSource) {
     cards.shuffle(&mut ShuffleRandom(random));
 }
 
-#[cfg(test)]
-mod shuffle_tests {
-    use super::*;
-    use rand::TryRng;
-
-    struct Fixed(u64);
-    impl RandomSource for Fixed {
-        fn next_u64(&mut self) -> u64 {
-            self.0
-        }
-    }
-
-    #[test]
-    fn bridge_fills_bytes_including_partial_words() {
-        let mut source = Fixed(0x0807060504030201);
-        let mut bridge = ShuffleRandom(&mut source);
-        assert_eq!(bridge.try_next_u32().unwrap(), 0x04030201);
-        assert_eq!(bridge.try_next_u64().unwrap(), 0x0807060504030201);
-        let mut bytes = [0; 10];
-        bridge.try_fill_bytes(&mut bytes).unwrap();
-        assert_eq!(bytes, [1, 2, 3, 4, 5, 6, 7, 8, 1, 2]);
-    }
-
-    #[test]
-    fn shuffle_terminates_with_fixed_randomness_and_preserves_cards() {
-        let mut cards: Vec<Card> = (0..52).map(|id| Card::try_from(id).unwrap()).collect();
-        let mut expected = cards.clone();
-        shuffle(&mut cards, &mut Fixed(0));
-        assert_ne!(cards, expected);
-        cards.sort_by_key(|card| u8::from(*card));
-        expected.sort_by_key(|card| u8::from(*card));
-        assert_eq!(cards, expected);
-    }
-}
-
 pub fn deal(random: &mut impl RandomSource, variant: Variant) -> GameState {
     let mut tableau: [Vec<Card>; 8] = std::array::from_fn(|_| Vec::new());
     let players = std::array::from_fn(|p| {
@@ -480,5 +445,40 @@ impl From<&GameState> for VisiblePosition {
             foundations: s.foundations.clone(),
             active_player: s.active_player,
         }
+    }
+}
+
+#[cfg(test)]
+mod shuffle_tests {
+    use super::*;
+    use rand::TryRng;
+
+    struct Fixed(u64);
+    impl RandomSource for Fixed {
+        fn next_u64(&mut self) -> u64 {
+            self.0
+        }
+    }
+
+    #[test]
+    fn bridge_fills_bytes_including_partial_words() {
+        let mut source = Fixed(0x0807060504030201);
+        let mut bridge = ShuffleRandom(&mut source);
+        assert_eq!(bridge.try_next_u32().unwrap(), 0x04030201);
+        assert_eq!(bridge.try_next_u64().unwrap(), 0x0807060504030201);
+        let mut bytes = [0; 10];
+        bridge.try_fill_bytes(&mut bytes).unwrap();
+        assert_eq!(bytes, [1, 2, 3, 4, 5, 6, 7, 8, 1, 2]);
+    }
+
+    #[test]
+    fn shuffle_terminates_with_fixed_randomness_and_preserves_cards() {
+        let mut cards: Vec<Card> = (0..52).map(|id| Card::try_from(id).unwrap()).collect();
+        let mut expected = cards.clone();
+        shuffle(&mut cards, &mut Fixed(0));
+        assert_ne!(cards, expected);
+        cards.sort_by_key(|card| u8::from(*card));
+        expected.sort_by_key(|card| u8::from(*card));
+        assert_eq!(cards, expected);
     }
 }
