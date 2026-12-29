@@ -40,3 +40,20 @@ The browser smoke test requires Chromium or Chrome. GitHub Actions runs these ch
 The Rust workspace is the game implementation. Mobile integration is deferred.
 
 Run `npm run format` to format TypeScript sources with Prettier.
+
+## Rust mutation testing
+
+Install the CI version and run the workspace alias.
+
+```sh
+cargo install --locked --version 27.1.0 cargo-mutants
+cargo mutate
+```
+
+The alias mutates all workspace crates and runs workspace tests for each mutant.
+Results and logs are written to `mutants.out/`. Generate the Markdown summary with
+`node --import tsx scripts/mutation-report.ts` after installing Node dependencies.
+
+GitHub Actions runs mutation testing in a separate job and uploads the report and
+logs for each run. Surviving mutants are reported without failing CI while test
+coverage is being improved. Timeouts and tool or baseline failures fail the job.

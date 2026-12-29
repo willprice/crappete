@@ -1,5 +1,10 @@
 # Development and environment log
 
+## Mutation testing
+
+- Added the `cargo mutate` workspace alias and a GitHub Actions job that publishes
+  mutation results, surviving mutations and logs.
+
 ## 2026-12-27
 
 - Migrated browser code, design studies, build tooling and tests to TypeScript.

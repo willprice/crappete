@@ -41,3 +41,45 @@ jobs:
         with:
           name: crapette-web
           path: web/dist
+
+  mutation-testing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install report dependencies
+        run: npm ci
+      - name: Install cargo-mutants
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants@27.1.0
+      - name: Run workspace mutation tests
+        id: mutation
+        shell: bash
+        run: |
+          set +e
+          cargo mutate --in-place
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Write mutation report
+        if: always()
+        env:
+          MUTANTS_EXIT_CODE: ${{ steps.mutation.outputs.code }}
+        run: node --import tsx scripts/mutation-report.ts
+      - name: Upload mutation report and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-mutation-report
+          path: mutants.out/
+          if-no-files-found: warn
+      - name: Check mutation run status
+        if: always() && steps.mutation.outputs.code != '0' && steps.mutation.outputs.code != '2'
+        run: |
+          echo "Mutation testing failed or timed out (exit code ${{ steps.mutation.outputs.code }})."
+          exit 1

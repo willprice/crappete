@@ -1,0 +1,2 @@
+[alias]
+mutate = "mutants --workspace --test-workspace=true"
