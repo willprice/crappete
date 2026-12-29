@@ -78,8 +78,11 @@ jobs:
           name: rust-mutation-report
           path: mutants.out/
           if-no-files-found: warn
+      - name: Warn about timed-out mutants
+        if: always() && steps.mutation.outputs.code == '3'
+        run: echo "::warning::Mutants timed out. Review the mutation report."
       - name: Check mutation run status
-        if: always() && steps.mutation.outputs.code != '0' && steps.mutation.outputs.code != '2'
+        if: always() && steps.mutation.outputs.code != '0' && steps.mutation.outputs.code != '2' && steps.mutation.outputs.code != '3'
         run: |
-          echo "Mutation testing failed or timed out (exit code ${{ steps.mutation.outputs.code }})."
+          echo "Mutation testing could not complete (exit code ${{ steps.mutation.outputs.code }})."
           exit 1

@@ -56,4 +56,5 @@ Results and logs are written to `mutants.out/`. Generate the Markdown summary wi
 
 GitHub Actions runs mutation testing in a separate job and uploads the report and
 logs for each run. Surviving mutants are reported without failing CI while test
-coverage is being improved. Timeouts and tool or baseline failures fail the job.
+coverage is being improved. Mutant timeouts are listed in the report and emit a
+warning. Tool or baseline failures still fail the job.

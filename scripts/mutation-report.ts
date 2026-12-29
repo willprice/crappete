@@ -38,14 +38,19 @@ if (existsSync(resultsPath)) {
   if (viable > 0) {
     report += `\nCaught / completed viable mutants: **${((100 * results.caught) / viable).toFixed(1)}%**.\n`;
   }
-  const missed = results.outcomes.filter(
-    (outcome) => outcome.summary === 'MissedMutant' && outcome.scenario !== 'Baseline',
-  );
-  if (missed.length) {
-    report += '\n## Surviving mutations\n\n';
-    for (const outcome of missed) {
-      if (outcome.scenario !== 'Baseline') {
-        report += `- ${outcome.scenario.Mutant.name.replaceAll('`', "'")}\n`;
+  for (const [summary, heading] of [
+    ['MissedMutant', 'Surviving mutations'],
+    ['Timeout', 'Timed-out mutations'],
+  ]) {
+    const outcomes = results.outcomes.filter(
+      (outcome) => outcome.summary === summary && outcome.scenario !== 'Baseline',
+    );
+    if (outcomes.length) {
+      report += `\n## ${heading}\n\n`;
+      for (const outcome of outcomes) {
+        if (outcome.scenario !== 'Baseline') {
+          report += `- ${outcome.scenario.Mutant.name.replaceAll('`', "'")}\n`;
+        }
       }
     }
   }
